@@ -22,7 +22,33 @@ button,input{font:inherit;color:inherit}
 button{cursor:pointer;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);padding:0 14px;font-weight:600}
 button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
+</style></head><body><div id="splash" aria-hidden="true"><style>
+#splash{position:fixed;inset:0;z-index:99999;background:radial-gradient(circle at 50% 40%,#17224a 0%,#0b1020 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;transition:opacity .5s ease,visibility .5s}
+#splash.out{opacity:0;visibility:hidden}
+#splash svg{width:min(46vw,210px);height:auto;filter:drop-shadow(0 10px 30px rgba(0,0,0,.45))}
+#splash .ln{fill:none;stroke-width:44;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:700;stroke-dashoffset:700;animation:spdraw 1s cubic-bezier(.6,0,.2,1) forwards}
+#splash .l2{animation-delay:.15s}#splash .l3{animation-delay:.3s}
+#splash .st{fill:#fff;stroke:#0b1020;stroke-width:12;opacity:0;transform-box:fill-box;transform-origin:center;animation:sppop .35s ease-out forwards}
+#splash h1{margin:26px 0 6px;font-size:clamp(30px,9vw,44px);font-weight:800;letter-spacing:-.5px;opacity:0;transform:translateY(10px);animation:sprise .6s .75s ease-out forwards}
+#splash h1 span{background:linear-gradient(90deg,#4fb3ff,#b98cff);-webkit-background-clip:text;background-clip:text;color:transparent}
+#splash p{margin:0;font-size:15px;color:#aab4d6;letter-spacing:.3px;opacity:0;animation:sprise .6s .95s ease-out forwards}
+#splash .bar{margin-top:34px;width:120px;height:3px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}
+#splash .bar i{display:block;height:100%;width:40%;border-radius:3px;background:linear-gradient(90deg,#e1251b,#7a4fc9,#1c9ee8);animation:spbar 1.1s ease-in-out infinite}
+@keyframes spdraw{to{stroke-dashoffset:0}}@keyframes sppop{0%{opacity:0;transform:scale(.3)}100%{opacity:1;transform:scale(1)}}
+@keyframes sprise{to{opacity:1;transform:none}}@keyframes spbar{0%{transform:translateX(-110%)}100%{transform:translateX(280%)}}
+@media (prefers-reduced-motion:reduce){#splash *{animation-duration:.01s!important;animation-delay:0s!important}}
+</style><svg viewBox="0 0 512 512"><rect x="8" y="8" width="496" height="496" rx="96" fill="#0b1020"/>
+<path class="ln" d="M155 70V150Q155 190 200 235L240 280Q255 300 255 330V430" stroke="#e1251b"/>
+<path class="ln l2" d="M68 152H205Q225 152 240 168L280 215Q300 240 330 245H448" stroke="#7a4fc9"/>
+<path class="ln l3" d="M72 438L440 72" stroke="#1c9ee8"/>
+<circle class="st" cx="155" cy="64" r="20" style="animation-delay:.9s"/><circle class="st" cx="155" cy="152" r="28" style="animation-delay:.95s"/>
+<circle class="st" cx="256" cy="256" r="38" style="animation-delay:1s"/><circle class="st" cx="448" cy="255" r="20" style="animation-delay:1.05s"/>
+<circle class="st" cx="72" cy="438" r="20" style="animation-delay:1.1s"/></svg>
+<h1>Travel<span>Mesh</span></h1><p>London, connected</p><div class="bar"><i></i></div></div>
+<script>(function(){var s=document.getElementById('splash'),t0=Date.now(),done=0;
+try{if(sessionStorage.getItem('splashed')){s.remove();return}sessionStorage.setItem('splashed','1')}catch(e){}
+function go(){if(done)return;done=1;setTimeout(function(){s.classList.add('out');setTimeout(function(){s.remove()},600)},Math.max(0,2200-(Date.now()-t0)))}
+addEventListener('load',go);setTimeout(go,4000);s.addEventListener('click',function(){t0=0;go()})})();</script>
 <style>
 #map{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
 .top{position:fixed;top:0;left:0;right:0;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left));z-index:5;pointer-events:none}
@@ -163,7 +189,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 <div class="sset"><b>Live SWR train times</b><p>Paste your Consumer key from the Rail Data Marketplace (“Live Departure Board” product). It’s kept only on this phone.</p>
 <form id="rdf" class="nrow"><input id="rdk" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your Consumer key" aria-label="Rail Data Marketplace Consumer key"><button type="submit">Save</button></form>
 <div class="row" style="margin-top:6px"><button id="rdt">Test</button><button id="rdr">Remove key</button></div><p id="rds" class="note"></p><div class="row" style="margin-top:6px"><button id="rdq">📲 Set up another phone</button></div><div id="rdqbox" hidden><p class="note">On the other phone, scan this with the camera, or open the link you send it. The key is then saved there. Treat this code and link like a password: anyone who has them can use your key.</p><div id="rdqr" class="qr"></div><div class="row"><button id="rdsh">Send link</button><button id="rdcp">Copy link</button><button id="rdqx">Hide</button></div></div>
-<p class="note">Don’t have one? Register free at <a href="https://raildata.org.uk" target="_blank" rel="noopener">raildata.org.uk</a>.</p></div><p class="note" id="ver" style="text-align:center;margin:14px 0 4px">TravelMesh version 45 · 12 Dec 2026</p></div>
+<p class="note">Don’t have one? Register free at <a href="https://raildata.org.uk" target="_blank" rel="noopener">raildata.org.uk</a>.</p></div><p class="note" id="ver" style="text-align:center;margin:14px 0 4px">TravelMesh version 46 · 12 Dec 2026</p></div>
 <div class="modal" id="mod"><div class="mbox">
 <img id="pv" alt="Wallpaper preview">
 <div class="row"><button data-th="night" class="on">Night</button><button data-th="day">Day</button><button data-th="paper">Paper</button></div>
