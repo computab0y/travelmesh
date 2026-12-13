@@ -189,7 +189,7 @@ addEventListener('load',go);setTimeout(go,4000);s.addEventListener('click',funct
 <div class="sset"><b>Live SWR train times</b><p>Paste your Consumer key from the Rail Data Marketplace (“Live Departure Board” product). It’s kept only on this phone.</p>
 <form id="rdf" class="nrow"><input id="rdk" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your Consumer key" aria-label="Rail Data Marketplace Consumer key"><button type="submit">Save</button></form>
 <div class="row" style="margin-top:6px"><button id="rdt">Test</button><button id="rdr">Remove key</button></div><p id="rds" class="note"></p><div class="row" style="margin-top:6px"><button id="rdq">📲 Set up another phone</button></div><div id="rdqbox" hidden><p class="note">On the other phone, scan this with the camera, or open the link you send it. The key is then saved there. Treat this code and link like a password: anyone who has them can use your key.</p><div id="rdqr" class="qr"></div><div class="row"><button id="rdsh">Send link</button><button id="rdcp">Copy link</button><button id="rdqx">Hide</button></div></div>
-<p class="note">Don’t have one? Register free at <a href="https://raildata.org.uk" target="_blank" rel="noopener">raildata.org.uk</a>.</p></div><p class="note" id="ver" style="text-align:center;margin:14px 0 4px">TravelMesh version 50 · 12 Dec 2026</p></div>
+<p class="note">Don’t have one? Register free at <a href="https://raildata.org.uk" target="_blank" rel="noopener">raildata.org.uk</a>.</p></div><p class="note" id="ver" style="text-align:center;margin:14px 0 4px">TravelMesh version 51 · 12 Dec 2026</p></div>
 <div class="modal" id="mod"><div class="mbox">
 <img id="pv" alt="Wallpaper preview">
 <div class="row"><button data-th="night" class="on">Night</button><button data-th="day">Day</button><button data-th="paper">Paper</button></div>
@@ -306,7 +306,29 @@ function drawTP(){if(!TPATH)return;const c=ctx,sx=p=>(p[0]-view.x)*view.s+W/2,sy
   c.restore()}
 function fitPts(pts){if(!pts.length)return;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;pts.forEach(p=>{x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])});
   const top=40,bot=Math.min(rp.offsetHeight,H*.55)+80,avail=Math.max(120,H-top-bot),sc=clampFit(Math.min((W-120)/(x1-x0||1),avail/(y1-y0||1)));fly({x:(x0+x1)/2,y:(y0+y1)/2-((top-bot)/2)/sc,s:sc})}
-let raf=0;function req(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;ctx.setTransform(dpr,0,0,dpr,0,0);const a0=active;if((typeof BUS!=='undefined'&&BUS||typeof TPATH!=='undefined'&&TPATH)&&!route)active='-1';try{draw(ctx,W,H,view,{theme:'day',labels:1,sel,route,closed:route?SV.closed:null,pin:typeof PIN!=='undefined'?PIN:null,places:PLACES,psel:PSEL,eats:EATS,walk:WALK,noswr:!SWRON,noboat:!BOATS})}finally{active=a0}drawBus();drawTP();drawBikes()})}
+// Street map (OpenStreetMap) blended under the lines when zoomed in, warped to the map's layout
+const unproj=(x,y)=>{const rp=Math.hypot(x,y)||1e-9,r=rp/Math.max(1e-6,FK-rp/FR),gx=x*r/rp,gy=y*r/rp;return [51.5074-(gy+CY)/1000,(gx+CX)/(cos*1000)-0.1278]};
+const TILES=new Map();let TATTR=false;
+function tileImg(z,x,y){const k=z+'/'+x+'/'+y;let t=TILES.get(k);if(t)return t;
+  if(TILES.size>400){for(const [kk,v] of TILES){if(!v.complete||TILES.size<=300)break;TILES.delete(kk)}}
+  const im=new Image();im.crossOrigin='anonymous';im.onload=()=>req();im.referrerPolicy='strict-origin-when-cross-origin';im.src='https://tile.openstreetmap.org/'+k+'.png';TILES.set(k,im);return im}
+function drawTiles(){TATTR=false;const c=ctx,cx=view.x,cy=view.y,[la0]=unproj(cx,cy);
+  const f=FK/(1+Math.hypot(...((()=>{const [la,lo]=unproj(cx,cy);return [(lo+0.1278)*cos*1000-CX,-(la-51.5074)*1000-CY]})()))/FR),pxm=view.s*f/111.32;
+  const zf=Math.log2(156543*Math.cos(la0*Math.PI/180)*pxm),al=Math.max(0,Math.min(1,(zf-13.6)/0.8));if(al<=0)return;
+  const z=Math.max(10,Math.min(19,Math.round(zf))),n=2**z;
+  let la1=90,la2=-90,lo1=180,lo2=-180;for(const [sx,sy] of [[0,0],[W,0],[0,H],[W,H],[W/2,0],[W/2,H],[0,H/2],[W,H/2]]){const [la,lo]=unproj((sx-W/2)/view.s+cx,(sy-H/2)/view.s+cy);la1=Math.min(la1,la);la2=Math.max(la2,la);lo1=Math.min(lo1,lo);lo2=Math.max(lo2,lo)}
+  const tx=lo=>Math.floor((lo+180)/360*n),ty=la=>{const r=la*Math.PI/180;return Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n)};
+  const x0=tx(lo1),x1=tx(lo2),y0=ty(la2),y1=ty(la1);if((x1-x0+1)*(y1-y0+1)>80)return;
+  const tl=(X,Y)=>[Math.atan(Math.sinh(Math.PI*(1-2*Y/n)))*180/Math.PI,X/n*360-180],scr=(la,lo)=>{const [px,py]=proj(la,lo);return [(px-cx)*view.s+W/2,(py-cy)*view.s+H/2]};
+  c.save();c.globalCompositeOperation='multiply';c.globalAlpha=al*.9;try{c.filter='saturate(0.35) brightness(1.08)'}catch(e){}
+  for(let X=x0;X<=x1;X++)for(let Y=y0;Y<=y1;Y++){const p0=scr(...tl(X,Y)),p1=scr(...tl(X+1,Y)),p2=scr(...tl(X,Y+1));
+    let im=tileImg(z,X,Y),sx=0,sy=0,sz=256;if(!(im.complete&&im.naturalWidth)){const pz=TILES.get((z-1)+'/'+(X>>1)+'/'+(Y>>1));if(pz&&pz.complete&&pz.naturalWidth){im=pz;sx=(X&1)*128;sy=(Y&1)*128;sz=128}else{tileImg(z-1,X>>1,Y>>1);continue}}
+    c.setTransform(dpr*(p1[0]-p0[0])/256,dpr*(p1[1]-p0[1])/256,dpr*(p2[0]-p0[0])/256,dpr*(p2[1]-p0[1])/256,dpr*p0[0],dpr*p0[1]);
+    try{c.drawImage(im,sx,sy,sz,sz,-0.4,-0.4,256.8,256.8)}catch(e){}}
+  c.restore();c.setTransform(dpr,0,0,dpr,0,0);TATTR=true}
+function drawAttr(){if(!TATTR)return;const c=ctx;c.save();c.font='10px system-ui,sans-serif';c.textAlign='right';c.textBaseline='top';const t='© OpenStreetMap contributors',ty=document.querySelector('.top').style.display==='none'?10:Math.max(70,(($('lsb')&&!$('lsb').hidden)?$('lsb').getBoundingClientRect().bottom:60)+6);
+  c.lineWidth=3;c.strokeStyle='rgba(255,255,255,.9)';c.strokeText(t,W-8,ty);c.fillStyle='#5f6368';c.fillText(t,W-8,ty);c.restore()}
+let raf=0;function req(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;ctx.setTransform(dpr,0,0,dpr,0,0);const a0=active;if((typeof BUS!=='undefined'&&BUS||typeof TPATH!=='undefined'&&TPATH)&&!route)active='-1';try{draw(ctx,W,H,view,{theme:'day',labels:1,sel,route,closed:route?SV.closed:null,pin:typeof PIN!=='undefined'?PIN:null,places:PLACES,psel:PSEL,eats:EATS,walk:WALK,noswr:!SWRON,noboat:!BOATS})}finally{active=a0}drawTiles();drawBus();drawTP();drawBikes();drawAttr()})}
 function size(){dpr=Math.min(devicePixelRatio||1,3);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;req()}
 const home=()=>({x:-4,y:-2,s:Math.min(W/62,H/95)});
 addEventListener('resize',size);size();view=home();req();
