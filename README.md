@@ -12,6 +12,7 @@ A searchable London rail map you can install on your phone: all Tube lines, DLR,
 - 87 popular restaurants (iconic institutions and Time Out's 2026 top 50)
 - Walking directions from any of the 3 nearest stations to an attraction or restaurant (OpenStreetMap routing), with links to Apple and Google Maps
 - Street map with road names (© OpenStreetMap contributors) appears under the lines when you zoom in, so walks and bus stops are easy to follow
+- ☕ Costa and Caffè Nero coffee shops (from the brands' store finders via All the Places and Caffè Nero's store list), with opening hours, open-now status, nearest stations and bus stops, and routes from or to each shop
 - Find the nearest stations to a postcode or your location (postcodes via postcodes.io)
 - Works offline once installed
 
