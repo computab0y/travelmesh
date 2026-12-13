@@ -2,7 +2,7 @@
 // Shows live departures from one station and opens TravelMesh when tapped.
 // Set the station by long-pressing the widget → Edit Widget → Parameter (e.g. "Bank" or "Woking").
 // Run this script once inside Scriptable to add your Rail Data key for live SWR trains (optional).
-const APP = 'https://computab0y.github.io/travelmesh/';
+const APP = 'https://travelmesh.co.uk/';
 const KEY_NAME = 'tube-routes-rdm-key';
 const RDM = ['1010-live-departure-board-dep1_2', '1010-live-departure-board-dep'];
 const DEFAULT_STATION = 'Woking';

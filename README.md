@@ -40,7 +40,7 @@ Long-press the TravelMesh icon for shortcuts: Plan a route, Nearest stations, Wo
 
 `board.html` is a compact live departures page sized for a widget:
 
-    https://computab0y.github.io/travelmesh/board.html?station=Woking
+    https://travelmesh.co.uk/board.html?station=Woking
 
 Options: `station=` (any station name), `rows=` (3–15, default 8), `refresh=` (seconds, default 60).
 Show it on the home screen with a "web page widget" app from the Play Store. SWR trains need your
