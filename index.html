@@ -189,7 +189,7 @@ addEventListener('load',go);setTimeout(go,4000);s.addEventListener('click',funct
 <div class="sset"><b>Live SWR train times</b><p>Paste your Consumer key from the Rail Data Marketplace (“Live Departure Board” product). It’s kept only on this phone.</p>
 <form id="rdf" class="nrow"><input id="rdk" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your Consumer key" aria-label="Rail Data Marketplace Consumer key"><button type="submit">Save</button></form>
 <div class="row" style="margin-top:6px"><button id="rdt">Test</button><button id="rdr">Remove key</button></div><p id="rds" class="note"></p><div class="row" style="margin-top:6px"><button id="rdq">📲 Set up another phone</button></div><div id="rdqbox" hidden><p class="note">On the other phone, scan this with the camera, or open the link you send it. The key is then saved there. Treat this code and link like a password: anyone who has them can use your key.</p><div id="rdqr" class="qr"></div><div class="row"><button id="rdsh">Send link</button><button id="rdcp">Copy link</button><button id="rdqx">Hide</button></div></div>
-<p class="note">Don’t have one? Register free at <a href="https://raildata.org.uk" target="_blank" rel="noopener">raildata.org.uk</a>.</p></div><p class="note" id="ver" style="text-align:center;margin:14px 0 4px">TravelMesh version 49 · 12 Dec 2026</p></div>
+<p class="note">Don’t have one? Register free at <a href="https://raildata.org.uk" target="_blank" rel="noopener">raildata.org.uk</a>.</p></div><p class="note" id="ver" style="text-align:center;margin:14px 0 4px">TravelMesh version 50 · 12 Dec 2026</p></div>
 <div class="modal" id="mod"><div class="mbox">
 <img id="pv" alt="Wallpaper preview">
 <div class="row"><button data-th="night" class="on">Night</button><button data-th="day">Day</button><button data-th="paper">Paper</button></div>
@@ -305,7 +305,7 @@ function drawTP(){if(!TPATH)return;const c=ctx,sx=p=>(p[0]-view.x)*view.s+W/2,sy
     if(m.n&&view.s>=6){c.textAlign='left';c.lineWidth=4;c.strokeStyle='rgba(255,255,255,.95)';c.strokeText(m.n,x+12,y);c.fillStyle='#202124';c.fillText(m.n,x+12,y)}}
   c.restore()}
 function fitPts(pts){if(!pts.length)return;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;pts.forEach(p=>{x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])});
-  const top=40,bot=Math.min(rp.offsetHeight,H*.55)+80,avail=Math.max(120,H-top-bot),sc=clamp(Math.min((W-120)/(x1-x0||1),avail/(y1-y0||1)));fly({x:(x0+x1)/2,y:(y0+y1)/2-((top-bot)/2)/sc,s:sc})}
+  const top=40,bot=Math.min(rp.offsetHeight,H*.55)+80,avail=Math.max(120,H-top-bot),sc=clampFit(Math.min((W-120)/(x1-x0||1),avail/(y1-y0||1)));fly({x:(x0+x1)/2,y:(y0+y1)/2-((top-bot)/2)/sc,s:sc})}
 let raf=0;function req(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;ctx.setTransform(dpr,0,0,dpr,0,0);const a0=active;if((typeof BUS!=='undefined'&&BUS||typeof TPATH!=='undefined'&&TPATH)&&!route)active='-1';try{draw(ctx,W,H,view,{theme:'day',labels:1,sel,route,closed:route?SV.closed:null,pin:typeof PIN!=='undefined'?PIN:null,places:PLACES,psel:PSEL,eats:EATS,walk:WALK,noswr:!SWRON,noboat:!BOATS})}finally{active=a0}drawBus();drawTP();drawBikes()})}
 function size(){dpr=Math.min(devicePixelRatio||1,3);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;req()}
 const home=()=>({x:-4,y:-2,s:Math.min(W/62,H/95)});
@@ -314,7 +314,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',req);
 new MutationObserver(req).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 // gestures
 const P=new Map();let last=null,moved=0,tapT=0;
-const clamp=s=>Math.max(0.6,Math.min(40,s));
+const clamp=s=>Math.max(0.6,Math.min(250,s)),clampFit=s=>Math.min(60,clamp(s));
 function zoomAt(f,px,py){const wx=(px-W/2)/view.s+view.x,wy=(py-H/2)/view.s+view.y;view.s=clamp(view.s*f);view.x=wx-(px-W/2)/view.s;view.y=wy-(py-H/2)/view.s;req()}
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=0;last=null;anim=null;sug.style.display='none';$('lines').style.display='none';if(typeof BUS!=='undefined'&&BUS&&!sel&&!PSEL&&!BSEL)card.style.display='none'});
 cv.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;const o=P.get(e.pointerId),n={x:e.clientX,y:e.clientY};
@@ -464,7 +464,7 @@ function go(nofly){rout.replaceChildren();TPATH=null;SV=service(when());applyLiv
   rout.append(el('p',{className:'note'},'Times are typical running times plus about '+CHANGE+' min per change. Planned works are from TfL’s published list (checked 5 Dec 2026, covers to 10 Jan 2027). Live line status is used when you travel in the next 3 hours.'));
   if(nofly){req();return}
   let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;[...[...r.set].map(id=>S[id]),...[rA,rB].filter(e=>e&&e.pl)].forEach(s=>{x0=Math.min(x0,s.x);x1=Math.max(x1,s.x);y0=Math.min(y0,s.y);y1=Math.max(y1,s.y)});
-  const top=40,bot=Math.min(rp.offsetHeight,H*.55)+80,avail=Math.max(120,H-top-bot),sc=clamp(Math.min((W-170)/(x1-x0||1),avail/(y1-y0||1)));
+  const top=40,bot=Math.min(rp.offsetHeight,H*.55)+80,avail=Math.max(120,H-top-bot),sc=clampFit(Math.min((W-170)/(x1-x0||1),avail/(y1-y0||1)));
   fly({x:(x0+x1)/2,y:(y0+y1)/2-((top-bot)/2)/sc,s:sc})}
 $('rb2').onclick=()=>openRoute(sel||undefined,undefined);
 
@@ -574,7 +574,7 @@ function shareRow(r){const txt=routeText(r),row=el('div',{className:'shr'});
 
 // ---------- station list for a line ----------
 function fitBox(x0,x1,y0,y1){const lp=$('lines'),ph=lp.style.display==='block'?lp.offsetHeight+86:90,top=70,avail=Math.max(140,H-top-ph);
-  const sc=clamp(Math.min((W-120)/(x1-x0||1),avail/(y1-y0||1)));fly({x:(x0+x1)/2,y:(y0+y1)/2+((ph-top)/2)/sc,s:sc})}
+  const sc=clampFit(Math.min((W-120)/(x1-x0||1),avail/(y1-y0||1)));fly({x:(x0+x1)/2,y:(y0+y1)/2+((ph-top)/2)/sc,s:sc})}
 function lineGroups(l){const ids=Object.keys(S).filter(k=>S[k].l.includes(+l)),nb=k=>(ADJ[k]||[]).filter(e=>e.l==l).map(e=>String(e.to));
   const bfs=(src,stop)=>{const pv={[src]:null},q=[src];while(q.length){const c=q.shift();if(stop&&stop(c)&&c!==src)return {pv,hit:c};for(const n of nb(c))if(!(n in pv)){pv[n]=c;q.push(n)}}return {pv}};
   const path=(pv,e)=>{const o=[];for(let c=e;c!=null;c=pv[c])o.push(c);return o.reverse()};
@@ -937,7 +937,7 @@ function liftsAt(s){const n=norm(s.n),ids=s.t?Object.values(s.t):[];return LIFTS
 const NMN={};for(const k in S)NMN[norm(S[k].n)]=k;
 const keyFor=p=>{if(!p)return null;if(p.id&&NAP[p.id])return NAP[p.id];if(p.naptanId&&NAP[p.naptanId])return NAP[p.naptanId];const nm=norm((p.name||p.commonName||'').replace(/ (Underground|DLR|Rail|ELL|London Overground)? ?Station.*$/i,'').replace(/ \(.*\)$/,'').trim());return NMN[nm]||NMN[nm.replace(/^london /,'')]||null};
 function fitRoute(r){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;[...[...r.set].map(id=>S[id]),...[rA,rB].filter(e=>e&&e.pl)].forEach(s=>{x0=Math.min(x0,s.x);x1=Math.max(x1,s.x);y0=Math.min(y0,s.y);y1=Math.max(y1,s.y)});if(x0>x1)return;
-  const top=40,bot=Math.min(rp.offsetHeight,H*.55)+80,avail=Math.max(120,H-top-bot),sc=clamp(Math.min((W-170)/(x1-x0||1),avail/(y1-y0||1)));fly({x:(x0+x1)/2,y:(y0+y1)/2-((top-bot)/2)/sc,s:sc})}
+  const top=40,bot=Math.min(rp.offsetHeight,H*.55)+80,avail=Math.max(120,H-top-bot),sc=clampFit(Math.min((W-170)/(x1-x0||1),avail/(y1-y0||1)));fly({x:(x0+x1)/2,y:(y0+y1)/2-((top-bot)/2)/sc,s:sc})}
 let SFT=0;
 async function sfGo(nofly){const tok=++SFT,A=rA,B=rB,T=when();route=null;req();
   rout.append(el('p',{className:'note'},SF?'♿ Asking TfL’s journey planner for a step-free route…':'🚌 Asking TfL’s journey planner for routes with buses…'));
