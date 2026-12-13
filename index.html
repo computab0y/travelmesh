@@ -22,7 +22,7 @@ button,input{font:inherit;color:inherit}
 button{cursor:pointer;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);padding:0 14px;font-weight:600}
 button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.wlk{color:#1a73e8;text-decoration:none;font-weight:600}.drv{display:block;width:100%;text-align:left;margin:6px 0 8px;padding:10px 12px;border-radius:12px;border:1px solid #dadce0;background:#f8f9fa;color:#202124;font:600 14px system-ui,sans-serif;text-decoration:none;cursor:pointer}.drv.back{background:#fff;color:#1a73e8}.dsteps{margin:6px 0 4px 18px;padding:0}.dsteps li{margin:6px 0;display:flex;justify-content:space-between;gap:8px;font-size:14px}.dsteps li .zn{color:#5f6368;white-space:nowrap}</style></head><body><div id="splash" aria-hidden="true"><style>
+.wlk{color:#1a73e8;text-decoration:none;font-weight:600}.drv{display:block;width:100%;text-align:left;margin:6px 0 8px;padding:10px 12px;border-radius:12px;border:1px solid #dadce0;background:#f8f9fa;color:#202124;font:600 14px system-ui,sans-serif;text-decoration:none;cursor:pointer}.drv.back{background:#fff;color:#1a73e8}.dsteps{margin:6px 0 4px 18px;padding:0}.dsteps li{margin:6px 0;display:flex;justify-content:space-between;gap:8px;font-size:14px}.dsteps li .zn{color:#5f6368;white-space:nowrap}.mic{border:0;background:transparent;min-width:40px;padding:0;font-size:19px}#rmic{min-width:44px;border:1px solid #dadce0;border-radius:20px;background:#fff}#vov{position:fixed;inset:0;z-index:9000;background:rgba(11,16,32,.55);display:flex;align-items:flex-end;justify-content:center}#vov[hidden]{display:none}.vbox{background:#fff;border-radius:22px 22px 0 0;width:100%;max-width:560px;padding:22px 20px 28px;text-align:center;font-family:system-ui,sans-serif}.vpulse{width:72px;height:72px;margin:0 auto 12px;border-radius:50%;background:#e8f0fe;display:flex;align-items:center;justify-content:center;font-size:32px;animation:vp 1.2s ease-in-out infinite}@keyframes vp{0%,100%{box-shadow:0 0 0 0 rgba(26,115,232,.35)}50%{box-shadow:0 0 0 16px rgba(26,115,232,0)}}.vtx{font-size:20px;font-weight:700;color:#202124;min-height:28px;margin-bottom:8px}.vhint{font-size:14px;color:#5f6368;margin-bottom:16px}#vx{border:1px solid #dadce0;background:#fff;border-radius:20px;padding:10px 22px;font-size:15px}</style></head><body><div id="splash" aria-hidden="true"><style>
 #splash{position:fixed;inset:0;z-index:99999;background:radial-gradient(circle at 50% 40%,#17224a 0%,#0b1020 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;transition:opacity .5s ease,visibility .5s}
 #splash.out{opacity:0;visibility:hidden}
 #splash svg{width:min(46vw,210px);height:auto;filter:drop-shadow(0 10px 30px rgba(0,0,0,.45))}
@@ -172,11 +172,12 @@ addEventListener('load',go);setTimeout(go,4000);s.addEventListener('click',funct
 .upd{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:60;background:#1d1d1f;color:#fff;border:0;border-radius:22px;padding:10px 16px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.3)}
 </style>
 <canvas id="map" aria-label="London Underground map"></canvas>
-<div class="top"><div class="sb"><span class="rnd" aria-hidden="true"></span><input id="q" type="search" placeholder="Search stations, places or a bus number" autocomplete="off" aria-label="Search stations, lines or places"><button id="clr" aria-label="Clear search">×</button><button id="setb" aria-label="Settings">⚙</button></div><div id="sug" role="listbox"></div><button id="lsb" class="lsb" hidden></button></div>
+<div class="top"><div class="sb"><span class="rnd" aria-hidden="true"></span><input id="q" type="search" placeholder="Search stations, places or a bus number" autocomplete="off" aria-label="Search stations, lines or places"><button id="clr" aria-label="Clear search">×</button><button id="micb" class="mic" aria-label="Say your journey" hidden>🎤</button><button id="setb" aria-label="Settings">⚙</button></div><div id="sug" role="listbox"></div><button id="lsb" class="lsb" hidden></button></div>
 <div class="card" id="card"><button id="cx" class="cx" aria-label="Close details">✕</button><div class="cimg" id="cimg"></div><h2 id="cn"></h2><div class="meta" id="cm"></div><div id="cdep"></div><div id="cfac"></div><div id="cbus"></div><p id="cdesc"></p><a id="cpics" class="cpics" target="_blank" rel="noopener"></a><div class="chips" id="cl"></div><div class="cbtn"><button id="rf">Route from here</button><button id="rt">Route to here</button></div></div>
 <div id="lines"><div class="chips" id="lc"></div><div id="lst"></div></div>
 <div class="dock"><button id="lb">Lines</button><button id="rb2">Route</button><button id="nb">Nearest</button><button id="fit">Reset</button><button id="wp" hidden>Wallpaper</button></div>
-<div class="rp" id="rp"><div class="rh"><h3>Plan a journey</h3><button id="rmin">Hide steps</button><button id="rx" aria-label="Close route">Close</button></div>
+<div id="vov" hidden><div class="vbox"><div class="vpulse">🎤</div><div id="vtx" class="vtx">Listening…</div><div class="vhint">Say something like “from Woking to the London Eye”, “to St Peter’s Hospital” or “Waterloo to the nearest Costa”.</div><button id="vx">Cancel</button></div></div>
+<div class="rp" id="rp"><div class="rh"><h3>Plan a journey</h3><button id="rmic" class="mic" aria-label="Say your journey" hidden>🎤</button><button id="rmin">Hide steps</button><button id="rx" aria-label="Close route">Close</button></div>
 <div class="rin"><label><span>From</span><input id="ra" placeholder="Start station" autocomplete="off"></label><button id="swap" aria-label="Swap stations">⇅</button><label><span>To</span><input id="rb" placeholder="End station" autocomplete="off"></label><div id="rsug"></div></div><div class="when"><label><span>Date</span><input type="date" id="rd"></label><label><span>Time</span><div class="tsel"><select id="rh" aria-label="Hour"></select><b>:</b><select id="rmi" aria-label="Minutes"></select></div><input type="hidden" id="rtm" value="09:00"></label><button id="rnow">Now</button></div><label class="sfo"><input type="checkbox" id="rbus"> 🚌 Include buses (walk to the nearest stop)</label><label class="sfo"><input type="checkbox" id="rsf"> ♿ Step-free route (lifts and ramps, no stairs)</label><div class="rwl" id="rwl"></div><div id="rout"></div></div>
 <div class="np" id="np"><div class="rh"><h3>Nearest stations</h3><button id="nx" aria-label="Close nearest stations">Close</button></div>
 <form id="nf" class="nrow"><input id="npc" placeholder="Postcode, e.g. SW1A 1AA" autocomplete="postal-code" autocapitalize="characters" enterkeyhint="search" aria-label="Postcode"><button id="ngo" type="submit">Find</button></form>
@@ -189,7 +190,7 @@ addEventListener('load',go);setTimeout(go,4000);s.addEventListener('click',funct
 <div class="sset"><b>Live SWR train times</b><p>Paste your Consumer key from the Rail Data Marketplace (“Live Departure Board” product). It’s kept only on this phone.</p>
 <form id="rdf" class="nrow"><input id="rdk" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your Consumer key" aria-label="Rail Data Marketplace Consumer key"><button type="submit">Save</button></form>
 <div class="row" style="margin-top:6px"><button id="rdt">Test</button><button id="rdr">Remove key</button></div><p id="rds" class="note"></p><div class="row" style="margin-top:6px"><button id="rdq">📲 Set up another phone</button></div><div id="rdqbox" hidden><p class="note">On the other phone, scan this with the camera, or open the link you send it. The key is then saved there. Treat this code and link like a password: anyone who has them can use your key.</p><p class="note"><b>If it doesn’t take:</b> the link may have opened in a different browser from the one TravelMesh is installed in (for example Samsung Internet instead of Chrome). Tap <b>Copy link</b>, send it to yourself, then on the other phone open TravelMesh → Settings → Rail Data key, paste the whole link into the key box and tap Save.</p><div id="rdqr" class="qr"></div><div class="row"><button id="rdsh">Send link</button><button id="rdcp">Copy link</button><button id="rdqx">Hide</button></div></div>
-<p class="note">Don’t have one? Register free at <a href="https://raildata.org.uk" target="_blank" rel="noopener">raildata.org.uk</a>.</p></div><p class="note" id="ver" style="text-align:center;margin:14px 0 4px">TravelMesh version 57 · 12 Dec 2026</p></div>
+<p class="note">Don’t have one? Register free at <a href="https://raildata.org.uk" target="_blank" rel="noopener">raildata.org.uk</a>.</p></div><p class="note" id="ver" style="text-align:center;margin:14px 0 4px">TravelMesh version 58 · 12 Dec 2026</p></div>
 <div class="modal" id="mod"><div class="mbox">
 <img id="pv" alt="Wallpaper preview">
 <div class="row"><button data-th="night" class="on">Night</button><button data-th="day">Day</button><button data-th="paper">Paper</button></div>
@@ -1272,6 +1273,59 @@ async function driveGo(nofly){rout.replaceChildren();TPATH=null;route=null;req()
   const ol=el('ol',{className:'dsteps'});for(const st of r.legs[0].steps){if(st.maneuver.type==='arrive'){continue}const li=el('li');li.append(el('span',{},stepTxt(st)),el('span',{className:'zn'},st.distance>0?kmTxt(st.distance):''));ol.append(li)}
   box.append(ol);rout.append(box,el('div',{className:'lh end'},'Arrive at '+B.n),el('p',{className:'note'},'Route from OpenStreetMap (OSRM). Times don’t include traffic, roadworks or parking. Leave extra time in central London.'));
   TPATH={segs:[{k:'car',c:'#202124',pts:xy}],marks:[{p:xy[0],c:'#0b8043',t:'A'},{p:xy[xy.length-1],c:'#d93025',t:'B'}],all:xy};if(!nofly)fitPts(xy);req()}
+
+// ---------- Voice: say where you're going ----------
+const SRC=window.SpeechRecognition||window.webkitSpeechRecognition;
+function lev(a,b){if(a===b)return 0;const m=a.length,n=b.length;if(!m||!n)return m||n;let pr=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const cu=[i];for(let j=1;j<=n;j++)cu[j]=Math.min(pr[j]+1,cu[j-1]+1,pr[j-1]+(a[i-1]===b[j-1]?0:1));pr=cu}return pr[n]}
+const vnorm=t=>norm(t).replace(/\b(the|station|stn|underground|tube|railway|rail)\b/g,' ').replace(/\s+/g,' ').trim();
+let VCAND=null;
+function vcands(){if(VCAND)return VCAND;const L=[];
+  for(const k in S){if(S[k].l&&S[k].l.length)L.push({k:vnorm(S[k].n),get:()=>S[k],w:1.02})}
+  for(const a of ATTR)L.push({k:vnorm(a.n.replace(/\s*\(.*?\)/g,'')),get:()=>ep(a),w:1});
+  for(const h of HOS)L.push({k:vnorm(h.n),get:()=>ep(h,'🏥 '+h.n),w:1});
+  for(const c of COF)if(c.b!=='x')L.push({k:vnorm((c.b==='c'?'costa ':'caffe nero ')+c.n),get:()=>ep(c,'☕ '+cbrand(c)+' '+c.n),w:.98});
+  return VCAND=L}
+function vscore(q,c){if(!q||!c)return 0;if(q===c)return 1;const r=1-lev(q,c)/Math.max(q.length,c.length);let pre=0;if(c.startsWith(q+' ')||c.startsWith(q))pre=.9-(c.length-q.length)*.004;
+  const cs=c.slice(0,q.length),r2=(1-lev(q,cs)/Math.max(q.length,1))*.86;return Math.max(r,pre,r2)}
+const vsk=t=>t.replace(/[aeiouy\s']/g,'').replace(/(.)\1+/g,'$1');
+function vfind(q){q=vnorm(q);if(!q)return null;const qs=vsk(q);let best=null,bs=0;for(const c of vcands()){const cs=vsk(c.k),sc=vscore(q,c.k)*c.w+(c.k[0]===q[0]?.03:0)+.06*(1-lev(qs,cs)/Math.max(qs.length,cs.length,1));if(sc>bs){bs=sc;best=c}}return bs>=.76?{e:best.get(),s:Math.min(1,bs)}:null}
+const myLoc=()=>new Promise((ok,no)=>{if(!navigator.geolocation)return no();navigator.geolocation.getCurrentPosition(p=>ok(ep({la:p.coords.latitude,lo:p.coords.longitude},'📍 Your location')),no,{enableHighAccuracy:true,timeout:12000,maximumAge:60000})});
+async function vresolve(t,ref){t=t.trim();if(!t)return null;const n=norm(t);
+  if(/^(here|my location|current location|where i am|me|my position)$/.test(n))return {e:await myLoc(),s:1};
+  const pc=n.replace(/\s+/g,'').toUpperCase();if(/^[A-Z]{1,2}\d[A-Z\d]?\d[A-Z]{2}$/.test(pc)){try{const r=await (await fetch('https://api.postcodes.io/postcodes/'+pc)).json();if(r.result)return {e:ep({la:r.result.latitude,lo:r.result.longitude},'📍 '+r.result.postcode),s:1}}catch(e){}}
+  const nm=n.match(/^(?:the )?(?:nearest|closest)\s+(.+)$/);if(nm){const w=nm[1];let r0=ref;if(!r0){try{r0=await myLoc()}catch(e){return null}}
+    const near=(arr)=>arr.map(x=>[x,hav(r0.la,r0.lo,x.la,x.lo)]).sort((a,b)=>a[1]-b[1])[0];let hit=null;
+    if(/costa/.test(w))hit=near(COF.filter(c=>c.b==='c'));else if(/nero/.test(w))hit=near(COF.filter(c=>c.b==='n'));else if(/coffee|cafe/.test(w))hit=near(COF.filter(c=>c.b!=='x'));
+    else if(/a ?(and|n) ?e|aande|emergency|accident/.test(w))hit=near(HOS.filter(h=>h.t==='a'));else if(/hospital/.test(w))hit=near(HOS.filter(h=>h.t!=='p'));
+    else if(/station|tube/.test(w)){const x=nearestTo(r0.la,r0.lo,1)[0];return x?{e:x.s,s:1}:null}
+    if(hit){const o=hit[0];return {e:o.t?ep(o,'🏥 '+o.n):ep(o,'☕ '+cbrand(o)+' '+o.n),s:1}}}
+  return vfind(t)}
+function vsplit(t){t=norm(t).replace(/^(ok|okay|hey|please)\s+/,'').replace(/\s+please$/,'')
+  .replace(/^(how (do|can) i get|how to get|take me|get me|i want to go|i need to go|i'?m going|directions|plan a (journey|route|trip)|route|journey|travel|go)\s*/,'').trim();
+  let m=t.match(/^(?:from\s+)?(.+?)\s+(?:to|too|2|into|towards)\s+(.+)$/);if(m&&!/^(to|too|2)\s/.test(t))return {a:m[1].replace(/^from\s+/,''),b:m[2]};
+  m=t.match(/^(?:to|too|2)\s+(.+?)(?:\s+from\s+(.+))?$/);if(m)return {a:m[2]||null,b:m[1]};
+  m=t.match(/^from\s+(.+)$/);if(m)return {a:m[1],b:null};return {a:null,b:t}}
+let VREC=null,VVOICE=false;
+async function vhandle(alts){const vt=$('vtx');let best=null;
+  for(const raw of alts){const {a,b}=vsplit(raw);let B=null,A=null;const nb=b&&/^(the )?(nearest|closest)\b/.test(norm(b));
+    if(nb){try{A=a?await vresolve(a,null):null}catch(e){}try{B=await vresolve(b,A&&A.e)}catch(e){}}else{try{B=b?await vresolve(b,null):null}catch(e){}try{A=a?await vresolve(a,B&&B.e):null}catch(e){}}
+    const sc=(a?(A?A.s:0):.5)+(b?(B?B.s:0):.5);if(!best||sc>best.sc)best={sc,raw,a,b,A,B};if(sc>=1.9)break}
+  const {a,b,A,B,raw}=best;
+  if((a&&!A)||(b&&!B)){$('vov').hidden=true;toast('Heard “'+raw+'”, but couldn’t find '+(b&&!B?'“'+b+'”':'“'+a+'”')+'. Try again or type it.');return}
+  $('vov').hidden=true;let Ae=A&&A.e,Be=B&&B.e;
+  if(!Ae&&Be){try{vt.textContent='Finding where you are…';Ae=await myLoc()}catch(e){toast('Couldn’t get your location. Say where you’re starting from too.')}}
+  rA=Ae||null;rB=Be||null;if(!rA)rA=null;VVOICE=true;openRoute(rA,rB);toast('Heard “'+raw+'”')}
+function vstart(){if(!SRC)return;try{VREC&&VREC.abort()}catch(e){}const r=new SRC();VREC=r;r.lang='en-GB';r.interimResults=true;r.maxAlternatives=4;r.continuous=false;
+  $('vtx').textContent='Listening…';$('vov').hidden=false;let done=false;
+  r.onresult=e=>{const res=e.results[e.results.length-1];$('vtx').textContent='“'+res[0].transcript+'”';if(res.isFinal&&!done){done=true;const alts=[...res].map(x=>x.transcript).filter(Boolean);$('vtx').textContent='Working it out…';vhandle(alts)}};
+  r.onerror=e=>{if(done)return;done=true;$('vov').hidden=true;toast(e.error==='not-allowed'||e.error==='service-not-allowed'?'Allow microphone access for TravelMesh to use voice.':e.error==='no-speech'?'Didn’t hear anything. Tap 🎤 and try again.':'Voice isn’t working right now. Try again or type it.')};
+  r.onend=()=>{if(!done){$('vov').hidden=true}};
+  try{r.start()}catch(e){$('vov').hidden=true;toast('Voice isn’t available here.')}}
+if(SRC){$('micb').hidden=false;$('rmic').hidden=false;$('micb').onclick=vstart;$('rmic').onclick=vstart;$('vx').onclick=()=>{try{VREC&&VREC.abort()}catch(e){}$('vov').hidden=true}}
+// read out the answer for voice requests
+new MutationObserver(()=>{if(!VVOICE)return;const sm=rout.querySelector('.rsum b');if(!sm||!('speechSynthesis' in window))return;VVOICE=false;
+  const legs=[...rout.querySelectorAll('.leg .ln')].slice(0,3).map(x=>x.textContent.replace(/[🚶🚌🚗]/gu,'').trim());
+  try{const u=new SpeechSynthesisUtterance((rA?rA.n.replace(/^[^A-Za-z0-9]+/,''):'')+' to '+(rB?rB.n.replace(/^[^A-Za-z0-9]+/,''):'')+'. '+sm.textContent.replace(/[♿🚗]/gu,'')+'. '+legs.join('. '));u.lang='en-GB';speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}).observe(rout,{childList:true,subtree:true});
 }
 </script>
 </body></html>
