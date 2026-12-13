@@ -671,7 +671,7 @@ function locHelp(kind){const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),a
   const box=el('div',{className:'lhelp'});box.append(el('b',{},kind===1?'Location is turned off for TravelMesh':'Your phone couldn’t find your location'));
   box.append(el('p',{},'Web apps can’t open your phone’s settings for you, so here’s where to go:'));
   const steps=ios?['Open the Settings app → Privacy & Security → Location Services, and make sure it’s on.','In the same list, tap Safari Websites (or Settings → Apps → Safari → Location) and choose “While Using the App” or “Ask Next Time”.','Come back here and tap Try again, then choose Allow.']
-   :and?['Swipe down from the top of the screen and turn on Location.',inst?'Press and hold the TravelMesh icon → App info → Permissions → Location → Allow.':'In Chrome, tap ⋮ → Settings → Site settings → Location, find computab0y.github.io and set it to Allow.','Come back here and tap Try again.']
+   :and?['Swipe down from the top of the screen and turn on Location.',inst?'Press and hold the TravelMesh icon → App info → Permissions → Location → Allow.':'In Chrome, tap ⋮ → Settings → Site settings → Location, find travelmesh.co.uk and set it to Allow.','Come back here and tap Try again.']
    :['Turn on location for your device and allow it for this site in your browser’s settings.','Then tap Try again.'];
   const ol=el('ol');steps.forEach(t=>ol.append(el('li',{},t)));box.append(ol);
   const again=el('button',{className:'cb pri'},'Try again');again.onclick=findMe;box.append(again,el('p',{className:'note'},'Or type a postcode above instead.'));nout.replaceChildren(box)}
