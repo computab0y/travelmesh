@@ -22,7 +22,7 @@ button,input{font:inherit;color:inherit}
 button{cursor:pointer;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);padding:0 14px;font-weight:600}
 button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.wlk{color:#1a73e8;text-decoration:none;font-weight:600}</style></head><body><div id="splash" aria-hidden="true"><style>
+.wlk{color:#1a73e8;text-decoration:none;font-weight:600}.drv{display:block;width:100%;text-align:left;margin:6px 0 8px;padding:10px 12px;border-radius:12px;border:1px solid #dadce0;background:#f8f9fa;color:#202124;font:600 14px system-ui,sans-serif;text-decoration:none;cursor:pointer}.drv.back{background:#fff;color:#1a73e8}.dsteps{margin:6px 0 4px 18px;padding:0}.dsteps li{margin:6px 0;display:flex;justify-content:space-between;gap:8px;font-size:14px}.dsteps li .zn{color:#5f6368;white-space:nowrap}</style></head><body><div id="splash" aria-hidden="true"><style>
 #splash{position:fixed;inset:0;z-index:99999;background:radial-gradient(circle at 50% 40%,#17224a 0%,#0b1020 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;transition:opacity .5s ease,visibility .5s}
 #splash.out{opacity:0;visibility:hidden}
 #splash svg{width:min(46vw,210px);height:auto;filter:drop-shadow(0 10px 30px rgba(0,0,0,.45))}
@@ -189,7 +189,7 @@ addEventListener('load',go);setTimeout(go,4000);s.addEventListener('click',funct
 <div class="sset"><b>Live SWR train times</b><p>Paste your Consumer key from the Rail Data Marketplace (“Live Departure Board” product). It’s kept only on this phone.</p>
 <form id="rdf" class="nrow"><input id="rdk" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your Consumer key" aria-label="Rail Data Marketplace Consumer key"><button type="submit">Save</button></form>
 <div class="row" style="margin-top:6px"><button id="rdt">Test</button><button id="rdr">Remove key</button></div><p id="rds" class="note"></p><div class="row" style="margin-top:6px"><button id="rdq">📲 Set up another phone</button></div><div id="rdqbox" hidden><p class="note">On the other phone, scan this with the camera, or open the link you send it. The key is then saved there. Treat this code and link like a password: anyone who has them can use your key.</p><div id="rdqr" class="qr"></div><div class="row"><button id="rdsh">Send link</button><button id="rdcp">Copy link</button><button id="rdqx">Hide</button></div></div>
-<p class="note">Don’t have one? Register free at <a href="https://raildata.org.uk" target="_blank" rel="noopener">raildata.org.uk</a>.</p></div><p class="note" id="ver" style="text-align:center;margin:14px 0 4px">TravelMesh version 55 · 12 Dec 2026</p></div>
+<p class="note">Don’t have one? Register free at <a href="https://raildata.org.uk" target="_blank" rel="noopener">raildata.org.uk</a>.</p></div><p class="note" id="ver" style="text-align:center;margin:14px 0 4px">TravelMesh version 56 · 12 Dec 2026</p></div>
 <div class="modal" id="mod"><div class="mbox">
 <img id="pv" alt="Wallpaper preview">
 <div class="row"><button data-th="night" class="on">Night</button><button data-th="day">Day</button><button data-th="paper">Paper</button></div>
@@ -459,7 +459,7 @@ function build(A,B,X){const r=plan(A,B,X);if(!r)return null;const legs=[];
 const rp=$('rp'),rs=$('rsug'),rout=$('rout');let rA=null,rB=null,rfocus=null;
 function openRoute(a,b){closeWalk();if(a!==undefined&&a!==null)rA=a;if(b!==undefined&&b!==null)rB=b;closeUI();card.style.display='none';rp.style.display='block';document.querySelector('.top').style.display='none';
   $('ra').value=rA?rA.n:'';$('rb').value=rB?rB.n:'';if(!rA)$('ra').focus();else if(!rB)$('rb').focus();go()}
-function clearRoute(){route=null;TPATH=null;rp.style.display='none';document.querySelector('.top').style.display='';rout.replaceChildren();req()}
+function clearRoute(){route=null;TPATH=null;DRIVE=false;rp.style.display='none';document.querySelector('.top').style.display='';rout.replaceChildren();req()}
 function rsearch(inp){const t=norm(inp.value);rs.replaceChildren();if(!t){rs.style.display='none';return}
   const st=Object.values(S).filter(s=>s.key.includes(t)).sort((a,b)=>(b.key.startsWith(t)-a.key.startsWith(t))||a.n.localeCompare(b.n)).slice(0,8);
   for(const s of st){const b=el('button');b.append(el('span',{},s.n));const d=el('span',{className:'dots'});s.l.forEach(l=>{const i=el('i');i.style.background=L[l].c;d.append(i)});b.append(d);
@@ -474,13 +474,13 @@ function rsearch(inp){const t=norm(inp.value);rs.replaceChildren();if(!t){rs.sty
 $('swap').onclick=()=>{[rA,rB]=[rB,rA];$('ra').value=rA?rA.n:'';$('rb').value=rB?rB.n:'';go()};
 $('rx').onclick=()=>{clearRoute()};
 $('rmin').onclick=()=>{rp.classList.toggle('min');$('rmin').textContent=rp.classList.contains('min')?'Show steps':'Hide steps'};
-function go(nofly){rout.replaceChildren();TPATH=null;SV=service(when());applyLive(SV);showWhen();if(!rA||!rB){route=null;showTrips();req();return}
+function go(nofly){if(DRIVE){driveGo(nofly);return}rout.replaceChildren();TPATH=null;SV=service(when());applyLive(SV);showWhen();if(!rA||!rB){route=null;showTrips();req();return}
   if(rA===rB){rout.append(el('p',{className:'note'},'Pick two different stations.'));route=null;req();return}
   if(SV.none){rout.append(el('p',{className:'warn'},SV.none));route=null;req();return}
   {const hid=l=>(!SWRON&&(l>=22&&l<=24||l==30))||(!BOATS&&l>=25&&l<=28),only=[rA,rB].find(x=>!x.pl&&x.l.filter(l=>l!==29).every(hid));if(only){const bt=only.l.some(l=>l>=25&&l<=28);rout.append(el('p',{className:'warn'},only.n+' is only served by '+(bt?'river boats':'South Western Railway')+', which '+(bt?'are':'is')+' turned off. Turn on “'+(bt?'River boats':'SWR trains')+'” under Lines.'));route=null;req();return}}
   if(SF||BUSR){sfGo(nofly);return}
   const r=buildP(rA,rB,SV);
-  if(r&&r.walkOnly){route=null;const sum=el('div',{className:'rsum'});sum.append(el('b',{},'About '+r.walkOnly+' min'),el('span',{},'Quickest on foot'));rout.append(sum,walkBox('Start at '+rA.n,rB.n,r.walkOnly,rA,rB),el('div',{className:'lh end'},'Arrive at '+rB.n),el('p',{className:'note'},'It’s about as quick to walk as to take a train here. Walking time is an estimate.'));req();return}
+  if(r&&r.walkOnly){route=null;const sum=el('div',{className:'rsum'});sum.append(el('b',{},'About '+r.walkOnly+' min'),el('span',{},'Quickest on foot'));rout.append(sum,walkBox('Start at '+rA.n,rB.n,r.walkOnly,rA,rB),el('div',{className:'lh end'},'Arrive at '+rB.n),el('p',{className:'note'},'It’s about as quick to walk as to take a train here. Walking time is an estimate.'));driveTeaser();req();return}
   if(!r){rout.append(el('p',{className:'warn'},'No route on the lines running at this time. '+(SV.night?'The Night Tube only runs on some lines. Try a time after 05:30.':'Too many sections are closed: try another time or check TfL.')));notes(null);route=null;req();return}
   route=r;setLine(null);sel=null;if(!nofly){rp.classList.remove('min');$('rmin').textContent='Hide steps'}
   const ch=r.legs.filter(g=>g.line!==29).length-1;const sum=el('div',{className:'rsum'});sum.append(el('b',{},'About '+r.t+' min'),el('span',{},ch?ch+(ch>1?' changes':' change'):'No changes'));rout.append(sum);if(r.pre)rout.append(walkBox('Start at '+rA.n,r.pre.b.n,r.pre.w,rA,r.pre.b));
@@ -495,7 +495,7 @@ function go(nofly){rout.replaceChildren();TPATH=null;SV=service(when());applyLiv
   if(r.post)rout.append(walkBox('Then from '+r.post.a.n,rB.n,r.post.w,r.post.a,rB));
   if(r.pre||r.post){const segs=[],marks=[];if(r.pre){segs.push({k:'walk',pts:[[rA.x,rA.y],[r.pre.b.x,r.pre.b.y]]});marks.push({p:[rA.x,rA.y],c:'#0b8043',t:'A'})}
     if(r.post){segs.push({k:'walk',pts:[[r.post.a.x,r.post.a.y],[rB.x,rB.y]]});marks.push({p:[rB.x,rB.y],c:'#d93025',t:'B'})}TPATH={segs,marks}}
-  rout.append(el('div',{className:'lh end'},'Arrive at '+rB.n));notes(r);rout.insertBefore(shareRow(r),rout.children[1]||null);liveFor(r);extras(r);
+  rout.append(el('div',{className:'lh end'},'Arrive at '+rB.n));notes(r);rout.insertBefore(shareRow(r),rout.children[1]||null);liveFor(r);extras(r);driveTeaser();
   rout.append(el('p',{className:'note'},'Times are typical running times plus about '+CHANGE+' min per change. Planned works are from TfL’s published list (checked 5 Dec 2026, covers to 10 Jan 2027). Live line status is used when you travel in the next 3 hours.'));
   if(nofly){req();return}
   let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;[...[...r.set].map(id=>S[id]),...[rA,rB].filter(e=>e&&e.pl)].forEach(s=>{x0=Math.min(x0,s.x);x1=Math.max(x1,s.x);y0=Math.min(y0,s.y);y1=Math.max(y1,s.y)});
@@ -1007,7 +1007,7 @@ async function sfGo(nofly){const tok=++SFT,A=rA,B=rB,T=when();route=null;req();
   if(legs.length){const set=new Set(stopsSeen);[A.id,B.id].filter(x=>x!=null).forEach(x=>set.add(String(x)));route={t:jr.duration,legs,set,ends:new Set([...[A.id,B.id].filter(x=>x!=null).map(String),...legs.map(g=>String(g.stops[0]))]),lines:new Set(legs.map(g=>g.line)),A:A.id!=null?A.id:legs[0].stops[0],B:B.id!=null?B.id:legs[legs.length-1].stops.slice(-1)[0],sf:true};
     rout.insertBefore(shareRow(route),rout.children[1]||null);saveBtn(route);liveNotes(route);fareFor(route)}
   else if(A.pl!==true&&B.pl!==true)addRecent(A.n,B.n)
-  if(!nofly&&TPATH)fitPts(TPATH.all);else if(!nofly&&route)fitRoute(route);
+  driveTeaser();if(!nofly&&TPATH)fitPts(TPATH.all);else if(!nofly&&route)fitRoute(route);
   req()}
 
 // ---------- Santander Cycles ----------
@@ -1186,7 +1186,7 @@ function openNow(c){const wk=hoursOf(c.h);if(!wk)return null;const n=new Date(),
   const later=wk[d].filter(([o])=>o>m).sort((a,b)=>a[0]-b[0])[0];if(later)return {open:false,txt:'Closed · opens '+f(later[0])};
   for(let k=1;k<7;k++){const dd=(d+k)%7;if(wk[dd].length){const o=Math.min(...wk[dd].map(x=>x[0]));return {open:false,txt:'Closed · opens '+(k===1?'tomorrow':['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][dd])+' '+f(o)}}}
   return {open:false,txt:'Closed'}}
-function drawCof(){if(!COFON||route||view.s<11)return;const c=ctx,m=Math.max(9,Math.min(16,view.s*.8));c.save();c.textAlign='center';c.textBaseline='middle';c.font='800 '+(m*.62)+'px system-ui,sans-serif';
+function drawCof(){if(!COFON||route||TPATH||view.s<11)return;const c=ctx,m=Math.max(9,Math.min(16,view.s*.8));c.save();c.textAlign='center';c.textBaseline='middle';c.font='800 '+(m*.62)+'px system-ui,sans-serif';
   for(const o of COF){if(o.b==='x'&&view.s<14)continue;const x=(o.x-view.x)*view.s+W/2,y=(o.y-view.y)*view.s+H/2;if(x<-12||x>W+12||y<-12||y>H+12)continue;const on=CSEL===o&&card.style.display==='block';
     if(o.b==='x'){c.beginPath();c.arc(x,y,m*.32,0,7);c.fillStyle='#c0577a';c.fill();c.lineWidth=on?3:1.2;c.strokeStyle=on?'#111':'#fff';c.stroke();continue}
     c.beginPath();c.arc(x,y,m/2,0,7);c.fillStyle=o.b==='c'?'#7b1f3a':'#1e2b4a';c.fill();c.lineWidth=on?3:1.5;c.strokeStyle=on?'#111':'#fff';c.stroke();
@@ -1212,7 +1212,7 @@ const HOS=JSON.parse(document.getElementById('hosp').textContent).map(([la,lo,t,
 var HOSON=true;try{HOSON=localStorage.getItem('hos')!=='0'}catch(e){}
 var HSEL=null;
 const hshow=h=>h.t==='a'?view.s>=3:view.s>=10;
-function drawHos(){if(!HOSON||route)return;const c=ctx;c.save();c.textAlign='center';c.textBaseline='middle';
+function drawHos(){if(!HOSON||route||TPATH)return;const c=ctx;c.save();c.textAlign='center';c.textBaseline='middle';
   for(const h of HOS){if(!hshow(h))continue;const x=(h.x-view.x)*view.s+W/2,y=(h.y-view.y)*view.s+H/2;if(x<-20||x>W+20||y<-20||y>H+20)continue;
     const m=h.t==='a'?Math.max(13,Math.min(20,view.s*1.1)):Math.max(10,Math.min(16,view.s*.85)),on=HSEL===h&&card.style.display==='block';
     rr(c,x-m/2,y-m/2,m,m,m*.22);c.fillStyle=h.t==='p'?'#6b7280':'#005eb8';c.fill();c.lineWidth=on?3:h.t==='a'?2.5:1.5;c.strokeStyle=on?'#111':h.t==='a'?'#da291c':'#fff';c.stroke();
@@ -1237,6 +1237,39 @@ function showHos(h){$('cbus').replaceChildren();BNT++;sel=null;PSEL=null;BSEL=nu
   busesFor(h);if(view.s<12)fly({x:h.x,y:h.y,s:14});req()}
 function setHos(on){HOSON=on;try{localStorage.setItem('hos',on?'1':'0')}catch(e){}$('htog').textContent='🏥 Hospitals: '+(on?'On':'Off');$('htog').classList.toggle('on',on);if(!on)HSEL=null;req()}
 $('htog').onclick=()=>{setHos(!HOSON);if(HOSON)toast('Hospitals with a major A&E show from further out, marked A&E. Zoom in for all hospitals.')};setHos(HOSON);
+
+// ---------- Driving alternative (OpenStreetMap routing via OSRM; times are without traffic) ----------
+var DRIVE=false;const DRC=new Map();
+async function osrm(A,B){const k=[A.la,A.lo,B.la,B.lo].map(v=>(+v).toFixed(5)).join(',');if(DRC.has(k))return DRC.get(k);
+  const p=fetch('https://router.project-osrm.org/route/v1/driving/'+A.lo+','+A.la+';'+B.lo+','+B.la+'?overview=full&geometries=geojson&steps=true').then(r=>r.json()).then(j=>{if(j.code!=='Ok'||!j.routes||!j.routes.length)throw 0;return j.routes[0]});
+  DRC.set(k,p);p.catch(()=>DRC.delete(k));return p}
+const kmTxt=m=>m<950?Math.round(m/10)*10+' m':(m/1000).toFixed(m<9500?1:0)+' km',minTxt=s=>{const m=Math.round(s/60);return m<60?m+' min':Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')+' min'};
+const CCZ=[[51.5236,-0.1586],[51.5302,-0.1225],[51.5268,-0.0782],[51.5152,-0.0702],[51.5031,-0.0722],[51.4952,-0.0992],[51.4903,-0.1381],[51.4951,-0.1585],[51.5102,-0.1690]];
+function inPoly(la,lo,P){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const [ai,bi]=P[i],[aj,bj]=P[j];if(((ai>la)!==(aj>la))&&(lo<(bj-bi)*(la-ai)/(aj-ai)+bi))c=!c}return c}
+const gmDrive=(A,B)=>'https://www.google.com/maps/dir/?api=1&travelmode=driving&origin='+A.la+','+A.lo+'&destination='+B.la+','+B.lo;
+function driveTeaser(){if(!rA||!rB||rA.la==null||rB.la==null)return;const sum=rout.querySelector('.rsum');const box=el('button',{className:'drv'},'🚗 By car: working it out…');
+  box.onclick=()=>{DRIVE=true;go()};if(sum&&sum.nextSibling)rout.insertBefore(box,sum.nextSibling);else rout.append(box);
+  const A=rA,B=rB;osrm(A,B).then(r=>{if(A!==rA||B!==rB)return;box.textContent='🚗 By car: about '+minTxt(r.duration)+' without traffic · '+kmTxt(r.distance)+' · Show driving route ›'}).catch(()=>{box.textContent='🚗 Driving route · tap to try';})}
+function stepTxt(st){const m=st.maneuver||{},n=st.name||st.ref||'',on=n?' onto '+n:'',mod=(m.modifier||'').replace('uturn','U-turn');
+  switch(m.type){case'depart':return 'Head '+({north:'north',south:'south',east:'east',west:'west'}[m.bearing_after!=null?['north','east','south','west'][Math.round(m.bearing_after/90)%4]:'']||'off')+(n?' on '+n:'');
+    case'arrive':return 'Arrive at '+rB.n;case'roundabout':case'rotary':case'roundabout turn':return 'At the roundabout, take exit '+(m.exit||1)+on;
+    case'merge':return 'Merge'+(mod?' '+mod:'')+on;case'on ramp':return 'Take the slip road'+(mod?' on the '+mod:'')+on;case'off ramp':return 'Take the exit'+(mod?' on the '+mod:'')+on;
+    case'fork':return 'Keep '+(mod.includes('left')?'left':'right')+' at the fork'+on;case'end of road':return 'At the end of the road, turn '+mod+on;
+    case'new name':case'continue':return (mod&&mod!=='straight'?'Bear '+mod:'Continue')+(n?' on '+n:'');default:return (mod==='straight'?'Continue':'Turn '+mod)+on}}
+async function driveGo(nofly){rout.replaceChildren();TPATH=null;route=null;req();if(!rA||!rB)return;const A=rA,B=rB;
+  const back=el('button',{className:'drv back'},'‹ Back to public transport');back.onclick=()=>{DRIVE=false;go()};rout.append(back,el('p',{className:'note'},'🚗 Working out a driving route…'));
+  let r;try{r=await osrm(A,B)}catch(e){rout.replaceChildren(back,el('p',{className:'warn'},'Couldn’t get a driving route right now'+(navigator.onLine===false?' (you’re offline).':'. Try again in a moment.')));return}
+  if(A!==rA||B!==rB||!DRIVE)return;rout.replaceChildren(back);
+  const pts=r.geometry.coordinates.map(([lo,la])=>[la,lo]),xy=pts.map(([la,lo])=>proj(la,lo)),ccz=pts.some(([la,lo])=>inPoly(la,lo,CCZ));
+  const sum=el('div',{className:'rsum'});sum.append(el('b',{},'🚗 About '+minTxt(r.duration)),el('span',{},kmTxt(r.distance)+' · without traffic'));rout.append(sum);
+  const g=el('a',{href:gmDrive(A,B),target:'_blank',rel:'noopener',className:'drv'},'Open in Google Maps for live traffic ↗');rout.append(g);
+  const warn=[];if(ccz)warn.push('This route looks like it enters the Congestion Charge zone in central London. Check TfL for charge times and prices.');
+  if(pts.some(([la,lo])=>la>51.28&&la<51.70&&lo>-0.51&&lo<0.34))warn.push('The ULEZ covers all of Greater London. Check your vehicle on TfL’s website if you’re not sure.');
+  warn.forEach(w=>rout.append(el('p',{className:'warn'},'⚠️ '+w)));
+  const box=el('div',{className:'leg'});box.style.setProperty('--c','#202124');box.append(el('div',{className:'lh'},'Start at '+A.n));
+  const ol=el('ol',{className:'dsteps'});for(const st of r.legs[0].steps){if(st.maneuver.type==='arrive'){continue}const li=el('li');li.append(el('span',{},stepTxt(st)),el('span',{className:'zn'},st.distance>0?kmTxt(st.distance):''));ol.append(li)}
+  box.append(ol);rout.append(box,el('div',{className:'lh end'},'Arrive at '+B.n),el('p',{className:'note'},'Route from OpenStreetMap (OSRM). Times don’t include traffic, roadworks or parking. Leave extra time in central London.'));
+  TPATH={segs:[{k:'car',c:'#202124',pts:xy}],marks:[{p:xy[0],c:'#0b8043',t:'A'},{p:xy[xy.length-1],c:'#d93025',t:'B'}],all:xy};if(!nofly)fitPts(xy);req()}
 }
 </script>
 </body></html>
