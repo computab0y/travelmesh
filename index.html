@@ -189,7 +189,7 @@ addEventListener('load',go);setTimeout(go,4000);s.addEventListener('click',funct
 <div class="sset"><b>Live SWR train times</b><p>Paste your Consumer key from the Rail Data Marketplace (“Live Departure Board” product). It’s kept only on this phone.</p>
 <form id="rdf" class="nrow"><input id="rdk" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your Consumer key" aria-label="Rail Data Marketplace Consumer key"><button type="submit">Save</button></form>
 <div class="row" style="margin-top:6px"><button id="rdt">Test</button><button id="rdr">Remove key</button></div><p id="rds" class="note"></p><div class="row" style="margin-top:6px"><button id="rdq">📲 Set up another phone</button></div><div id="rdqbox" hidden><p class="note">On the other phone, scan this with the camera, or open the link you send it. The key is then saved there. Treat this code and link like a password: anyone who has them can use your key.</p><div id="rdqr" class="qr"></div><div class="row"><button id="rdsh">Send link</button><button id="rdcp">Copy link</button><button id="rdqx">Hide</button></div></div>
-<p class="note">Don’t have one? Register free at <a href="https://raildata.org.uk" target="_blank" rel="noopener">raildata.org.uk</a>.</p></div><p class="note" id="ver" style="text-align:center;margin:14px 0 4px">TravelMesh version 53 · 12 Dec 2026</p></div>
+<p class="note">Don’t have one? Register free at <a href="https://raildata.org.uk" target="_blank" rel="noopener">raildata.org.uk</a>.</p></div><p class="note" id="ver" style="text-align:center;margin:14px 0 4px">TravelMesh version 54 · 12 Dec 2026</p></div>
 <div class="modal" id="mod"><div class="mbox">
 <img id="pv" alt="Wallpaper preview">
 <div class="row"><button data-th="night" class="on">Night</button><button data-th="day">Day</button><button data-th="paper">Paper</button></div>
@@ -385,8 +385,8 @@ q.addEventListener('input',()=>{const t=norm(q.value);sug.replaceChildren();if(!
    hs=hs.map(h=>[h,hav(mla,mlo,h.la,h.lo)]).sort((a,b)=>hq?a[1]-b[1]:(b[0].t==='a')-(a[0].t==='a')||a[1]-b[1]).slice(0,hq?8:4);
    for(const [h,d] of hs){const b=el('button');b.append(el('span',{},'🏥 '+h.n),el('span',{className:'zn'},(h.t==='a'?'A&E · ':'')+(d<1000?Math.round(d/10)*10+' m':(d/1000).toFixed(1)+' km')));b.onclick=()=>{q.value=h.n;closeUI();q.blur();setLine(null);if(!HOSON)setHos(true);showHos(h)};sug.append(b)}}
   {const cq=/^(coffee|cafe|caffe|costa|nero|caffe nero)\b/.test(t)||t.startsWith('costa ')||t.startsWith('nero ')||t.startsWith('caffe nero ');
-   if(cq||t.length>=4){const words=t.replace(/^(coffee|cafe)\s*/,'').split(' ').filter(Boolean),cn=(c)=>norm((c.b==='c'?'costa ':'caffe nero nero ')+c.n+' '+c.a);
-     let cs=COF.filter(c=>words.every(w=>cn(c).includes(w)));if(!cq)cs=cs.filter(c=>norm(c.n).includes(t));
+   if(cq||t.length>=4){const words=t.replace(/^(coffee|cafe)\s*/,'').split(' ').filter(Boolean),cn=(c)=>norm((c.b==='c'?'costa ':c.b==='x'?'costa express ':'caffe nero nero ')+c.n+' '+c.a);
+     let cs=COF.filter(c=>(c.b!=='x'||/express/.test(t))&&words.every(w=>cn(c).includes(w)));if(!cq)cs=cs.filter(c=>norm(c.n).includes(t));
      const [mla,mlo]=unproj(view.x,view.y);cs=cs.map(c=>[c,hav(mla,mlo,c.la,c.lo)]).sort((a,b)=>a[1]-b[1]).slice(0,cq?8:3);
      for(const [c,d] of cs){const b=el('button');b.append(el('span',{},'☕ '+cbrand(c)+' · '+c.n),el('span',{className:'zn'},d<1000?Math.round(d/10)*10+' m':(d/1000).toFixed(1)+' km'));b.onclick=()=>{q.value=cbrand(c)+' '+c.n;closeUI();q.blur();setLine(null);if(!COFON)setCof(true);showCof(c)};sug.append(b)}}}
   const at=ATTR.filter(a=>a.key.includes(t)||(a.k==='r'&&norm(a.c).includes(t))).sort((a,b)=>(b.key.startsWith(t)-a.key.startsWith(t))||a.n.localeCompare(b.n)).slice(0,5);
@@ -1169,10 +1169,12 @@ async function nrId(st){const k=st.n;if(NRID[k])return NRID[k];const fb=st.la+',
 
 // ---------- Costa and Caffè Nero coffee shops ----------
 // Shop lists from the brands' own store finders (Costa via All the Places, 5 Dec 2026; Caffè Nero's store list plus All the Places, Nov–Dec 2026).
-const COF=JSON.parse(document.getElementById('coffee').textContent).map(([la,lo,b,n,a,h])=>{n=n.replace(/\s+NE$/,'').trim();a=a.replace(/,\s*,/g,',').replace(/\s+,/g,',');const [x,y]=proj(la,lo);return {la,lo,b,n,a,h,x,y}});
+const cofMk=([la,lo,b,n,a,h])=>{n=n.replace(/\s+NE$/,'').trim();if(!n)n=(a||'').split(',')[0].trim();a=a.replace(/,\s*,/g,',').replace(/\s+,/g,',');const [x,y]=proj(la,lo);return {la,lo,b,n,a,h,x,y}};
+const COF=JSON.parse(document.getElementById('coffee').textContent).map(cofMk);
+fetch('costa-express.json').then(r=>r.json()).then(a=>{for(const x of a)COF.push(cofMk(x));req()}).catch(()=>{});
 var COFON=true;try{COFON=localStorage.getItem('cof')!=='0'}catch(e){}
 var CSEL=null;
-const cbrand=c=>c.b==='c'?'Costa':'Caffè Nero';
+const cbrand=c=>c.b==='c'?'Costa':c.b==='x'?'Costa Express':'Caffè Nero';
 // Opening hours like "Mo-Fr 07:00-19:00; Sa 08:00-18:00; Su off"
 function hoursOf(h){const D=['Mo','Tu','We','Th','Fr','Sa','Su'],wk=[[],[],[],[],[],[],[]];if(!h)return null;if(/24\/7/.test(h)){wk.forEach(d=>d.push([0,1440]));return wk}
   for(const part of h.split(';')){const m=part.trim().match(/^([A-Za-z,\- ]+?)\s+(.+)$/);if(!m)continue;const days=new Set();
@@ -1185,15 +1187,16 @@ function openNow(c){const wk=hoursOf(c.h);if(!wk)return null;const n=new Date(),
   for(let k=1;k<7;k++){const dd=(d+k)%7;if(wk[dd].length){const o=Math.min(...wk[dd].map(x=>x[0]));return {open:false,txt:'Closed · opens '+(k===1?'tomorrow':['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][dd])+' '+f(o)}}}
   return {open:false,txt:'Closed'}}
 function drawCof(){if(!COFON||route||view.s<11)return;const c=ctx,m=Math.max(9,Math.min(16,view.s*.8));c.save();c.textAlign='center';c.textBaseline='middle';c.font='800 '+(m*.62)+'px system-ui,sans-serif';
-  for(const o of COF){const x=(o.x-view.x)*view.s+W/2,y=(o.y-view.y)*view.s+H/2;if(x<-12||x>W+12||y<-12||y>H+12)continue;const on=CSEL===o&&card.style.display==='block';
+  for(const o of COF){if(o.b==='x'&&view.s<14)continue;const x=(o.x-view.x)*view.s+W/2,y=(o.y-view.y)*view.s+H/2;if(x<-12||x>W+12||y<-12||y>H+12)continue;const on=CSEL===o&&card.style.display==='block';
+    if(o.b==='x'){c.beginPath();c.arc(x,y,m*.32,0,7);c.fillStyle='#c0577a';c.fill();c.lineWidth=on?3:1.2;c.strokeStyle=on?'#111':'#fff';c.stroke();continue}
     c.beginPath();c.arc(x,y,m/2,0,7);c.fillStyle=o.b==='c'?'#7b1f3a':'#1e2b4a';c.fill();c.lineWidth=on?3:1.5;c.strokeStyle=on?'#111':'#fff';c.stroke();
     if(view.s>=14){c.fillStyle='#fff';c.fillText(o.b==='c'?'C':'N',x,y+.5)}}
   c.restore()}
-function pickCof(px,py,bd){if(!COFON||route||view.s<11)return null;let best=null;for(const o of COF){const d=Math.hypot((o.x-view.x)*view.s+W/2-px,(o.y-view.y)*view.s+H/2-py);if(d<bd){bd=d;best=o}}return best}
+function pickCof(px,py,bd){if(!COFON||route||view.s<11)return null;let best=null;for(const o of COF){if(o.b==='x'&&view.s<14)continue;const d=Math.hypot((o.x-view.x)*view.s+W/2-px,(o.y-view.y)*view.s+H/2-py);if(d<bd){bd=d;best=o}}return best}
 function showCof(o){$('cbus').replaceChildren();BNT++;sel=null;PSEL=null;BSEL=null;CSEL=o;HSEL=null;$('rf').style.display='';$('rt').style.display='';lastPlace=null;card.style.display='block';pushUI();clearTimeout(DTIMER);DT++;
   $('cfac').replaceChildren();$('cimg').style.display='none';$('cdesc').style.display='none';$('cpics').style.display='none';
   $('cn').textContent='☕ '+cbrand(o)+(o.n?' · '+o.n:'');$('cm').textContent=o.a||'';
-  const st=openNow(o),box=[];if(st)box.push(el('div',{className:'fac'},(st.open?'🟢 ':'🔴 ')+st.txt));
+  const st=openNow(o),box=[];if(o.b==='x')box.push(el('div',{className:'lnote'},'Self-service Costa Express coffee machine'));if(st)box.push(el('div',{className:'fac'},(st.open?'🟢 ':'🔴 ')+st.txt));
   if(o.h)box.push(el('div',{className:'lnote'},'Hours: '+o.h.replace(/Mo/g,'Mon').replace(/Tu/g,'Tue').replace(/We/g,'Wed').replace(/Th/g,'Thu').replace(/Fr/g,'Fri').replace(/Sa/g,'Sat').replace(/Su/g,'Sun').replace(/ off/g,' closed').replace(/; /g,' · ')));
   const nr=nearestTo(o.la,o.lo,3).map(x=>x.s.n+' ('+wmin(x.d)+' min walk)').join(', ');box.push(el('div',{className:'lnote'},'🚇 Nearest stations: '+nr));
   const lk=el('a',{href:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(cbrand(o)+' '+(o.a||o.n)),target:'_blank',rel:'noopener',className:'wlk'},'Open in Google Maps ↗'),lw=el('div',{className:'lnote'});lw.append(lk);box.push(lw);
@@ -1226,6 +1229,8 @@ function showHos(h){$('cbus').replaceChildren();BNT++;sel=null;PSEL=null;BSEL=nu
   const ln=el('div',{className:'lnote'});if(h.ph){ln.append(el('a',{href:'tel:'+h.ph.replace(/\s/g,''),className:'wlk'},'📞 '+h.ph));}
   if(h.w){if(h.ph)ln.append(' · ');ln.append(el('a',{href:h.w,target:'_blank',rel:'noopener',className:'wlk'},'Website ↗'))}if(ln.childNodes.length)box.push(ln);
   box.push(el('div',{className:'lnote'},'🚇 Nearest stations: '+nearestTo(h.la,h.lo,3).map(x=>x.s.n+' ('+wmin(x.d)+' min walk)').join(', ')));
+  {const near=(f)=>COF.filter(f).map(c=>[c,hav(h.la,h.lo,c.la,c.lo)]).sort((a,b)=>a[1]-b[1])[0],picks=[near(c=>c.b==='x'),near(c=>c.b==='c'),near(c=>c.b==='n')].filter(x=>x&&(x[0].b!=='x'||x[1]<400));
+   if(picks.length){const w=el('div',{className:'cofn'});w.append(el('div',{className:'lnote'},'☕ Nearest coffee'));for(const [c,d] of picks){const b=el('button',{className:'atog'},(c.b==='x'&&d<400?'Costa Express in the hospital':cbrand(c)+' '+c.n+' · '+(d<1000?Math.round(d/10)*10+' m':(d/1000).toFixed(1)+' km'))+(openNow(c)?(openNow(c).open?' · open now':' · '+openNow(c).txt.replace('Closed · ','')):''));b.onclick=()=>{if(!COFON)setCof(true);showCof(c)};w.append(b)}box.push(w)}}
   box.push(el('div',{className:'lnote'},'In an emergency call 999. For urgent advice that isn’t an emergency, call 111.'));
   $('cdep').replaceChildren(...box);$('cl').replaceChildren();
   const e=()=>ep(h,'🏥 '+h.n);$('rf').textContent='Route from here';$('rt').textContent='Route to here';$('rf').onclick=()=>openRoute(e(),null);$('rt').onclick=()=>openRoute(null,e());
