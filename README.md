@@ -15,6 +15,7 @@ A searchable London rail map you can install on your phone: all Tube lines, DLR,
 - ☕ Costa and Caffè Nero coffee shops (from the brands' store finders via All the Places and Caffè Nero's store list), with opening hours, open-now status, nearest stations and bus stops, and routes from or to each shop
 - 🏥 Hospitals from the NHS website's hospital list (NHS and independent), with major A&E departments marked and visible from further out; cards show phone, website, nearest A&E, stations and buses, and route from or to the hospital
 - 🎤 Voice: tap the microphone and say your journey, e.g. “from Woking to the London Eye”, “to St Peter’s Hospital” (from where you are) or “Waterloo to the nearest Costa”; the answer is read back
+- 📍 Live location sharing: share a private link; people who open it in TravelMesh see your position live until it ends or you stop. Positions are encrypted on the phone (AES-GCM, key only in the link) and relayed through ntfy.sh
 - Find the nearest stations to a postcode or your location (postcodes via postcodes.io)
 - Works offline once installed
 
