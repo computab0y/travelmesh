@@ -176,7 +176,7 @@ addEventListener('load',go);setTimeout(go,4000);s.addEventListener('click',funct
 <div class="card" id="card"><button id="cx" class="cx" aria-label="Close details">✕</button><div class="cimg" id="cimg"></div><h2 id="cn"></h2><div class="meta" id="cm"></div><div id="cdep"></div><div id="cfac"></div><div id="cbus"></div><p id="cdesc"></p><a id="cpics" class="cpics" target="_blank" rel="noopener"></a><div class="chips" id="cl"></div><div class="cbtn"><button id="rf">Route from here</button><button id="rt">Route to here</button></div></div>
 <div id="lines"><div class="chips" id="lc"></div><div id="lst"></div></div>
 <div class="dock"><button id="lb">Lines</button><button id="rb2">Route</button><button id="nb">Nearest</button><button id="fit">Reset</button><button id="wp" hidden>Wallpaper</button></div>
-<div id="vov" hidden><div class="vbox"><div class="vpulse">🎤</div><div id="vtx" class="vtx">Listening…</div><div class="vhint">Say something like “from Woking to the London Eye”, “to St Peter’s Hospital”, “Waterloo to the nearest Costa”, “take me home” or “where am I?”.</div><button id="vx">Cancel</button></div></div>
+<div id="vov" hidden><div class="vbox"><div class="vpulse">🎤</div><div id="vtx" class="vtx">Listening…</div><div class="vhint">Say something like “from Woking to the London Eye”, “take me home”, “where’s the nearest car park?”, “cheapest car park at my destination” or “where am I?”.</div><button id="vx">Cancel</button></div></div>
 <div id="shbar" hidden><span id="shtx">📍 Sharing your location</span><button id="shsend">Send link</button><button id="shstop">Stop</button></div>
 <div id="shov" hidden><div class="vbox"><h3 style="margin:0 0 6px">📍 Share my location</h3><p class="vhint">Send a private link. Whoever opens it in TravelMesh sees where you are, live, until it ends or you stop.</p>
 <label class="shl">Your name (shown to them)<input id="shnm" maxlength="24" placeholder="e.g. Ray"></label>
@@ -195,7 +195,7 @@ addEventListener('load',go);setTimeout(go,4000);s.addEventListener('click',funct
 <div class="sset"><b>Live SWR train times</b><p>Paste your Consumer key from the Rail Data Marketplace (“Live Departure Board” product). It’s kept only on this phone.</p>
 <form id="rdf" class="nrow"><input id="rdk" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your Consumer key" aria-label="Rail Data Marketplace Consumer key"><button type="submit">Save</button></form>
 <div class="row" style="margin-top:6px"><button id="rdt">Test</button><button id="rdr">Remove key</button></div><p id="rds" class="note"></p><div class="row" style="margin-top:6px"><button id="rdq">📲 Set up another phone</button></div><div id="rdqbox" hidden><p class="note">On the other phone, scan this with the camera, or open the link you send it. The key is then saved there. Treat this code and link like a password: anyone who has them can use your key.</p><p class="note"><b>If it doesn’t take:</b> the link may have opened in a different browser from the one TravelMesh is installed in (for example Samsung Internet instead of Chrome). Tap <b>Copy link</b>, send it to yourself, then on the other phone open TravelMesh → Settings → Rail Data key, paste the whole link into the key box and tap Save.</p><div id="rdqr" class="qr"></div><div class="row"><button id="rdsh">Send link</button><button id="rdcp">Copy link</button><button id="rdqx">Hide</button></div></div>
-<p class="note">Don’t have one? Register free at <a href="https://raildata.org.uk" target="_blank" rel="noopener">raildata.org.uk</a>.</p></div><p class="note" id="ver" style="text-align:center;margin:14px 0 4px">TravelMesh version 74 · 12 Dec 2026</p></div>
+<p class="note">Don’t have one? Register free at <a href="https://raildata.org.uk" target="_blank" rel="noopener">raildata.org.uk</a>.</p></div><p class="note" id="ver" style="text-align:center;margin:14px 0 4px">TravelMesh version 75 · 12 Dec 2026</p></div>
 <div class="modal" id="mod"><div class="mbox">
 <img id="pv" alt="Wallpaper preview">
 <div class="row"><button data-th="night" class="on">Night</button><button data-th="day">Day</button><button data-th="paper">Paper</button></div>
@@ -1338,6 +1338,7 @@ async function vwhere(){$('vtx').textContent='Finding where you are…';let me;t
   try{const hd=document.querySelector('#nout .nhd');if(hd){const w=el('div',{className:'lnote'},'📍 '+(at?at[0]+' · ':'')+(addr||'Address not found')+(acc?' (accurate to about '+acc+' m)':''));hd.after(w)}}catch(e){}
   toast(msg);clearTimeout(toast.h);toast.h=setTimeout(()=>$('toast').style.display='none',9000);try{if('speechSynthesis' in window){const u=new SpeechSynthesisUtterance(msg.replace(/’/g,"'"));u.lang='en-GB';speechSynthesis.cancel();speechSynthesis.speak(u)}}catch(e){}}
 async function vhandle(alts){const vt=$('vtx');let best=null;
+  for(const a of alts){if(await vask(a))return}
   if(alts.some(a=>/^(share|start sharing|send) (my )?(live )?location/.test(norm(a)))){$('vov').hidden=true;$('shgo').click();return}
   if(alts.some(a=>WHERE.test(norm(a).replace(/[^a-z ]/g,'').replace(/\s+/g,' ').trim()))){vwhere();return}
   for(const raw of alts){const {a,b}=vsplit(raw);let B=null,A=null;if([a,b].some(x=>x&&/^(my )?(home|house)$/.test(norm(x)))&&!hwGet('home')){$('vov').hidden=true;toast('Set your home in Settings first (🏠 Home & work).');return}if([a,b].some(x=>x&&/^(my )?(work|office)$/.test(norm(x)))&&!hwGet('work')){$('vov').hidden=true;toast('Set your work in Settings first (🏠 Home & work).');return}const nb=b&&/^(the )?(nearest|closest)\b/.test(norm(b));
@@ -1502,6 +1503,45 @@ function webLink(a){const u=WEBS[a.n],d=el('div',{className:'lnote weblk'});
   if(u){let h='';try{h=new URL(u).hostname.replace(/^www\./,'')}catch(e){}d.append(el('a',{href:u,target:'_blank',rel:'noopener',className:'wlk'},'🌐 Official website'+(h?' · '+h:'')+' ↗'))}
   else d.append(el('a',{href:'https://www.google.com/search?q='+encodeURIComponent(a.n+' '+(a.ad||'London')+' official website'),target:'_blank',rel:'noopener',className:'wlk'},'🔎 Search for the website ↗'));
   return d}
+
+// ---------- Voice questions about nearby places and car parks ----------
+function vsay(t){try{if('speechSynthesis' in window){const u=new SpeechSynthesisUtterance(t.replace(/[’]/g,"'").replace(/£(\d+)\.(\d\d)/g,'£$1 $2'));u.lang='en-GB';speechSynthesis.cancel();speechSynthesis.speak(u)}}catch(e){}}
+const dTxt=d=>d<1000?Math.round(d/10)*10+' metres':(d/1000).toFixed(1)+' kilometres';
+// rough price for about 2 hours, from free/fee tags and price text
+function cp2h(c){if(c.fee==='n')return 0;const t=(c.ch||'').replace(/,/g,'');let m=t.match(/(?:up to )?2\s*(?:hours|hrs|h)\b[^£]{0,6}£\s?(\d+(?:\.\d+)?)/i)||t.match(/£\s?(\d+(?:\.\d+)?)\s*\/\s*2\s*hours/i);if(m)return +m[1];
+  m=t.match(/£\s?(\d+(?:\.\d+)?)\s*(?:ph|p\/h|\/\s*h(?:ou)?r|per hour|an hour|\/hour)/i);if(m)return 2*m[1];m=t.match(/1\s*hour[^£]{0,6}£\s?(\d+(?:\.\d+)?)/i);if(m)return 2*m[1];
+  m=t.match(/daily £\s?(\d+(?:\.\d+)?)/i);if(m)return +m[1];return null}
+const cpPriceTxt=c=>{const v=cp2h(c);return v===0?'free':v==null?'price not known':'about £'+v.toFixed(2)+' for 2 hours'};
+function showList(title,rows,note){nout.replaceChildren(el('div',{className:'nhd'},title));for(const r of rows){const box=el('div',{className:'nst'}),h=el('div',{className:'nsh'});h.append(el('b',{},r.n),el('span',{},r.sub));box.append(h);
+    const bt=el('div',{className:'nbt'}),a=el('button',{},'Show'),b=el('button',{},'▶ Drive here'),c=el('button',{},'Route to');a.onclick=()=>{closeNear();r.show()};b.onclick=()=>{location.href=gmNav(r.o)};c.onclick=()=>{closeNear();openRoute(null,ep(r.o,'🅿️ '+r.o.n))};bt.append(a,b,c);box.append(bt);nout.append(box)}
+  if(note)nout.append(el('p',{className:'note'},note));np.style.display='block';document.querySelector('.top').style.display='none'}
+async function vref(t){t=norm(t||'').replace(/^(the|my)\s+/,'');if(!t||/^(me|here|my (current )?location|current location|where i am|i am)$/.test(t)||t==='location')return {e:await myLoc(),lab:'you'};
+  if(/^(my )?destination|there$/.test(t)){if(rB)return {e:rB,lab:rB.n.replace(/^[^A-Za-z0-9]+/,'')};throw 'nodest'}const r=await vresolve(t,null);if(!r)throw 'noplace';return {e:r.e,lab:r.e.n.replace(/^[^A-Za-z0-9]+/,'')}}
+const KINDS=[[/car ?parks?|parking/,()=>CPS,o=>showCP(o),o=>(o.cap?o.cap+' spaces, ':'')+cpPriceTxt(o)],[/costa/,()=>COF.filter(c=>c.b==='c'),o=>showCof(o),o=>{const s=openNow(o);return s?s.txt:''}],[/nero/,()=>COF.filter(c=>c.b==='n'),o=>showCof(o),o=>{const s=openNow(o);return s?s.txt:''}],[/coffee|cafe/,()=>COF.filter(c=>c.b!=='x'),o=>showCof(o),o=>{const s=openNow(o);return s?s.txt:''}],
+  [/a ?(and|n) ?e|aande|emergency|accident/,()=>HOS.filter(h=>h.t==='a'),o=>showHos(o),o=>'A and E'],[/hospital/,()=>HOS.filter(h=>h.t!=='p'),o=>showHos(o),o=>o.t==='a'?'has A and E':''],[/station|tube/,()=>Object.values(S).filter(x=>x.l&&x.l.length),o=>select(o),o=>'']];
+async function vask(raw){const t=norm(raw).replace(/[^a-z0-9& ]/g,'').replace(/\s+/g,' ').trim();
+  // where's the nearest X (from / to / near Y)
+  let m=t.match(/^(?:where(?: is|s)?|whats|what is|find(?: me)?|show(?: me)?|is there|any)?\s*(?:the |a |an )?(?:nearest|closest)\s+(.+?)(?:\s+(?:from|to|near|at|by|around|in)\s+(.+))?$/);
+  const cheap=t.match(/cheapest\s+(?:car ?park|parking)(?:\s+(?:at|near|in|by|around|for)\s+(.+))?/);
+  const spaces=/\b(spaces?|space available|room to park|free spaces|any spaces|with spaces)\b/.test(t)&&/car ?park|parking|space/.test(t);
+  if(!m&&!cheap&&!spaces)return false;
+  $('vov').hidden=true;
+  try{
+   if(cheap||spaces){const refTxt=cheap?cheap[1]:(t.match(/(?:at|near|in|by|around)\s+(.+)$/)||[])[1];const ref=await vref(refTxt);
+     const near=CPS.map(c=>[c,hav(ref.e.la,ref.e.lo,c.la,c.lo)]).filter(x=>x[1]<1500).sort((a,b)=>a[1]-b[1]).slice(0,25);
+     if(!near.length){const msg='I couldn’t find any car parks within 1.5 kilometres of '+(ref.lab==='you'?'you':ref.lab)+'.';toast(msg);vsay(msg);return true}
+     if(cheap){const known=near.filter(x=>cp2h(x[0])!=null).sort((a,b)=>cp2h(a[0])-cp2h(b[0])||a[1]-b[1]),rows=[...known,...near.filter(x=>cp2h(x[0])==null)].slice(0,8);
+       const top=known[0],place=ref.lab==='you'?'you':ref.lab;
+       const msg=top?'The cheapest car park I know near '+place+' is '+top[0].n+', '+dTxt(top[1])+' away, '+cpPriceTxt(top[0])+'.'+(near.length-known.length>0?' I don’t have prices for '+(near.length-known.length)+' others nearby, so check signs or the operator.':''):'I don’t have prices for the car parks near '+place+'. The nearest is '+near[0][0].n+', '+dTxt(near[0][1])+' away.';
+       showList('🅿️ Cheapest parking near '+place,rows.map(([c,d])=>({n:c.n,sub:cpPriceTxt(c)+' · '+(d<1000?Math.round(d/10)*10+' m':(d/1000).toFixed(1)+' km')+(c.cap?' · '+c.cap+' spaces':''),o:c,show:()=>showCP(c)})),'Prices are estimates for about 2 hours from published tariffs, and can change. Always check the signs.');toast(msg);vsay(msg);return true}
+     // spaces: no live data, so suggest the biggest nearby
+     const big=[...near].sort((a,b)=>(b[0].cap||0)-(a[0].cap||0)||a[1]-b[1]).slice(0,8),place=ref.lab==='you'?'you':ref.lab;
+     const msg='I can’t see live space information for car parks, sorry. The biggest ones near '+place+' are '+big.filter(x=>x[0].cap).slice(0,2).map(x=>x[0].n+' with '+x[0].cap+' spaces').join(' and ')+(big.some(x=>x[0].cap)?'':big[0][0].n)+'. Big car parks are the most likely to have room.';
+     showList('🅿️ Biggest car parks near '+place,big.map(([c,d])=>({n:c.n,sub:(c.cap?c.cap+' spaces · ':'size not known · ')+(d<1000?Math.round(d/10)*10+' m':(d/1000).toFixed(1)+' km')+' · '+cpPriceTxt(c),o:c,show:()=>showCP(c)})),'No live space counts are available for these car parks. Bigger car parks are more likely to have spaces.');toast(msg);vsay(msg);return true}
+   const what=m[1],K=KINDS.find(k=>k[0].test(what));if(!K)return false;const ref=await vref(m[2]);const arr=K[1]();if(!arr.length){toast('Still loading, try again in a moment.');return true}
+   const [o,d]=arr.map(x=>[x,hav(ref.e.la,ref.e.lo,x.la,x.lo)]).sort((a,b)=>a[1]-b[1])[0];K[2](o);const ex=K[3](o);
+   const msg='The nearest '+what.replace(/s$/,'')+' to '+(ref.lab==='you'?'you':ref.lab)+' is '+o.n.replace(/^[^A-Za-z0-9]+/,'')+', '+dTxt(d)+' away'+(ex?', '+ex:'')+'.';toast(msg);clearTimeout(toast.h);toast.h=setTimeout(()=>$('toast').style.display='none',8000);vsay(msg);return true
+  }catch(e){const msg=e==='nodest'?'Plan a journey first so I know your destination, or say a place, like “cheapest car park near Waterloo”.':e==='noplace'?'I couldn’t find that place. Try a station or postcode.':'I couldn’t get your location. Check location is allowed for TravelMesh.';toast(msg);vsay(msg);return true}}
 }
 </script>
 </body></html>
