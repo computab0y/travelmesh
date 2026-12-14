@@ -195,7 +195,7 @@ addEventListener('load',go);setTimeout(go,4000);s.addEventListener('click',funct
 <div class="sset"><b>Live SWR train times</b><p>Paste your Consumer key from the Rail Data Marketplace (“Live Departure Board” product). It’s kept only on this phone.</p>
 <form id="rdf" class="nrow"><input id="rdk" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your Consumer key" aria-label="Rail Data Marketplace Consumer key"><button type="submit">Save</button></form>
 <div class="row" style="margin-top:6px"><button id="rdt">Test</button><button id="rdr">Remove key</button></div><p id="rds" class="note"></p><div class="row" style="margin-top:6px"><button id="rdq">📲 Set up another phone</button></div><div id="rdqbox" hidden><p class="note">On the other phone, scan this with the camera, or open the link you send it. The key is then saved there. Treat this code and link like a password: anyone who has them can use your key.</p><p class="note"><b>If it doesn’t take:</b> the link may have opened in a different browser from the one TravelMesh is installed in (for example Samsung Internet instead of Chrome). Tap <b>Copy link</b>, send it to yourself, then on the other phone open TravelMesh → Settings → Rail Data key, paste the whole link into the key box and tap Save.</p><div id="rdqr" class="qr"></div><div class="row"><button id="rdsh">Send link</button><button id="rdcp">Copy link</button><button id="rdqx">Hide</button></div></div>
-<p class="note">Don’t have one? Register free at <a href="https://raildata.org.uk" target="_blank" rel="noopener">raildata.org.uk</a>.</p></div><p class="note" id="ver" style="text-align:center;margin:14px 0 4px">TravelMesh version 73 · 12 Dec 2026</p></div>
+<p class="note">Don’t have one? Register free at <a href="https://raildata.org.uk" target="_blank" rel="noopener">raildata.org.uk</a>.</p></div><p class="note" id="ver" style="text-align:center;margin:14px 0 4px">TravelMesh version 74 · 12 Dec 2026</p></div>
 <div class="modal" id="mod"><div class="mbox">
 <img id="pv" alt="Wallpaper preview">
 <div class="row"><button data-th="night" class="on">Night</button><button data-th="day">Day</button><button data-th="paper">Paper</button></div>
@@ -689,7 +689,7 @@ $('nb').onclick=openNear;$('nx').onclick=closeNear;
 
 // ---------- attractions ----------
 function nearestTo(la,lo,n){return Object.values(S).map(s=>({s,d:hav(la,lo,s.la,s.lo)})).sort((a,b)=>a.d-b.d).slice(0,n)}
-function showPlace(a,zoom=true){$('cbus').replaceChildren();BNT++;sel=null;PSEL=a;BSEL=null;CSEL=null;HSEL=null;$('rf').style.display='';$('rt').style.display='';lastPlace=a;$('cfac').replaceChildren();card.style.display='block';{const cp=$('cpics');if(a.k==='r'){cp.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(a.n+', '+(a.ad||'London'));cp.textContent='📷 See photos, menu and reviews on Google Maps';cp.style.display='block'}else cp.style.display='none'}pushUI();clearTimeout(DTIMER);DT++;$('cdep').replaceChildren();$('cn').textContent=a.n;$('cm').textContent=(a.k==='r'?a.c+' · '+a.ad:a.c)+' · tap a station for walking directions';
+function showPlace(a,zoom=true){$('cbus').replaceChildren();BNT++;sel=null;PSEL=a;BSEL=null;CSEL=null;HSEL=null;$('rf').style.display='';$('rt').style.display='';lastPlace=a;$('cfac').replaceChildren(webLink(a));card.style.display='block';{const cp=$('cpics');if(a.k==='r'){cp.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(a.n+', '+(a.ad||'London'));cp.textContent='📷 See photos, menu and reviews on Google Maps';cp.style.display='block'}else cp.style.display='none'}pushUI();clearTimeout(DTIMER);DT++;$('cdep').replaceChildren();$('cn').textContent=a.n;$('cm').textContent=(a.k==='r'?a.c+' · '+a.ad:a.c)+' · tap a station for walking directions';
   const nr=nearestTo(a.la,a.lo,3),cl=$('cl');cl.replaceChildren(...nr.map(({s,d})=>{const b=el('button',{className:'chip pchip'},'🚶 '+s.n+' · '+Math.max(1,Math.round(d*1.3/80))+' min');b.onclick=()=>walkTo(s,a);return b}));
   $('rf').textContent='Route from here';$('rt').textContent='Route to here';$('rf').onclick=()=>{PSEL=null;openRoute(ep(a),null)};$('rt').onclick=()=>{PSEL=null;openRoute(null,ep(a))};
   busesFor(a);placeInfo(a);if(zoom){const sc=Math.max(view.s,a.k==='r'?18:11);fly({x:a.x,y:a.y+H*.33/sc,s:sc})}req()}
@@ -1495,6 +1495,13 @@ function showCP(p){$('cbus').replaceChildren();BNT++;sel=null;PSEL=null;BSEL=nul
   busesFor(p);if(view.s<13)fly({x:p.x,y:p.y,s:15});req()}
 function setCP(on){CPON=on;try{localStorage.setItem('cp',on?'1':'0')}catch(e){}$('ptog').textContent='🅿️ Car parks: '+(on?'On':'Off');$('ptog').classList.toggle('on',on);if(!on)KSEL=null;req()}
 $('ptog').onclick=()=>{setCP(!CPON);if(CPON)toast('Car parks show as blue P signs. Big ones and Park & Ride show from further out.')};setCP(CPON);
+
+// Official websites for attractions and restaurants (Wikidata and OpenStreetMap)
+var WEBS={};fetch('websites.json').then(r=>r.json()).then(j=>{WEBS=j;if(PSEL&&card.style.display==='block'){const w=$('cfac').querySelector('.weblk');if(w)w.replaceWith(webLink(PSEL))}}).catch(()=>{});
+function webLink(a){const u=WEBS[a.n],d=el('div',{className:'lnote weblk'});
+  if(u){let h='';try{h=new URL(u).hostname.replace(/^www\./,'')}catch(e){}d.append(el('a',{href:u,target:'_blank',rel:'noopener',className:'wlk'},'🌐 Official website'+(h?' · '+h:'')+' ↗'))}
+  else d.append(el('a',{href:'https://www.google.com/search?q='+encodeURIComponent(a.n+' '+(a.ad||'London')+' official website'),target:'_blank',rel:'noopener',className:'wlk'},'🔎 Search for the website ↗'));
+  return d}
 }
 </script>
 </body></html>
