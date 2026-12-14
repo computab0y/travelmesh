@@ -195,7 +195,7 @@ addEventListener('load',go);setTimeout(go,4000);s.addEventListener('click',funct
 <div class="sset"><b>Live SWR train times</b><p>Paste your Consumer key from the Rail Data Marketplace (“Live Departure Board” product). It’s kept only on this phone.</p>
 <form id="rdf" class="nrow"><input id="rdk" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your Consumer key" aria-label="Rail Data Marketplace Consumer key"><button type="submit">Save</button></form>
 <div class="row" style="margin-top:6px"><button id="rdt">Test</button><button id="rdr">Remove key</button></div><p id="rds" class="note"></p><div class="row" style="margin-top:6px"><button id="rdq">📲 Set up another phone</button></div><div id="rdqbox" hidden><p class="note">On the other phone, scan this with the camera, or open the link you send it. The key is then saved there. Treat this code and link like a password: anyone who has them can use your key.</p><p class="note"><b>If it doesn’t take:</b> the link may have opened in a different browser from the one TravelMesh is installed in (for example Samsung Internet instead of Chrome). Tap <b>Copy link</b>, send it to yourself, then on the other phone open TravelMesh → Settings → Rail Data key, paste the whole link into the key box and tap Save.</p><div id="rdqr" class="qr"></div><div class="row"><button id="rdsh">Send link</button><button id="rdcp">Copy link</button><button id="rdqx">Hide</button></div></div>
-<p class="note">Don’t have one? Register free at <a href="https://raildata.org.uk" target="_blank" rel="noopener">raildata.org.uk</a>.</p></div><p class="note" id="ver" style="text-align:center;margin:14px 0 4px">TravelMesh version 67 · 12 Dec 2026</p></div>
+<p class="note">Don’t have one? Register free at <a href="https://raildata.org.uk" target="_blank" rel="noopener">raildata.org.uk</a>.</p></div><p class="note" id="ver" style="text-align:center;margin:14px 0 4px">TravelMesh version 68 · 12 Dec 2026</p></div>
 <div class="modal" id="mod"><div class="mbox">
 <img id="pv" alt="Wallpaper preview">
 <div class="row"><button data-th="night" class="on">Night</button><button data-th="day">Day</button><button data-th="paper">Paper</button></div>
@@ -323,10 +323,10 @@ function tileImg(z,x,y){const k=z+'/'+x+'/'+y;let t=TILES.get(k);if(t)return t;
 function drawTiles(){TATTR=false;const c=ctx,cx=view.x,cy=view.y,[la0]=unproj(cx,cy);
   const f=FK/(1+Math.hypot(...((()=>{const [la,lo]=unproj(cx,cy);return [(lo+0.1278)*cos*1000-CX,-(la-51.5074)*1000-CY]})()))/FR),pxm=view.s*f/111.32;
   const zf=Math.log2(156543*Math.cos(la0*Math.PI/180)*pxm),al=Math.max(0,Math.min(1,(zf-13.6)/0.8));if(al<=0)return;
-  const z=Math.max(10,Math.min(19,Math.round(zf))),n=2**z;
+  let z=Math.max(10,Math.min(19,Math.round(zf))),n=2**z;
   let la1=90,la2=-90,lo1=180,lo2=-180;for(const [sx,sy] of [[0,0],[W,0],[0,H],[W,H],[W/2,0],[W/2,H],[0,H/2],[W,H/2]]){const [la,lo]=unproj((sx-W/2)/view.s+cx,(sy-H/2)/view.s+cy);la1=Math.min(la1,la);la2=Math.max(la2,la);lo1=Math.min(lo1,lo);lo2=Math.max(lo2,lo)}
   const tx=lo=>Math.floor((lo+180)/360*n),ty=la=>{const r=la*Math.PI/180;return Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n)};
-  const x0=tx(lo1),x1=tx(lo2),y0=ty(la2),y1=ty(la1);if((x1-x0+1)*(y1-y0+1)>80)return;
+  let x0=tx(lo1),x1=tx(lo2),y0=ty(la2),y1=ty(la1);while((x1-x0+1)*(y1-y0+1)>120&&z>10){z--;n=2**z;x0=tx(lo1);x1=tx(lo2);y0=ty(la2);y1=ty(la1)}if((x1-x0+1)*(y1-y0+1)>160)return;
   const tl=(X,Y)=>[Math.atan(Math.sinh(Math.PI*(1-2*Y/n)))*180/Math.PI,X/n*360-180],scr=(la,lo)=>{const [px,py]=proj(la,lo);return [(px-cx)*view.s+W/2,(py-cy)*view.s+H/2]};
   c.save();c.globalCompositeOperation='multiply';c.globalAlpha=al*.9;try{c.filter='saturate(0.35) brightness(1.08)'}catch(e){}
   for(let X=x0;X<=x1;X++)for(let Y=y0;Y<=y1;Y++){const p0=scr(...tl(X,Y)),p1=scr(...tl(X+1,Y)),p2=scr(...tl(X,Y+1));
@@ -589,7 +589,7 @@ setNow();$('rd').addEventListener('change',go);$('rh').addEventListener('change'
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>{document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{}));if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||rl)return;if(!(card.style.display==='block'||rp.style.display==='block')){rl=true;location.reload();return}const ub=el('button',{className:'upd'},'✨ App updated – tap to load the new version');ub.onclick=()=>{rl=true;location.reload()};document.body.append(ub)})}
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 let deferred=null;const inst=$('inst'),seen=()=>{try{return localStorage.getItem('inst-x')}catch(e){return null}};
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;if(seen())return;$('instt').textContent='Install TravelMesh on your phone? It works offline once installed.';$('instgo').style.display='';inst.style.display='block'});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;if(seen())return;$('instt').textContent=(/android|iphone|ipad|ipod|mobile/i.test(navigator.userAgent)?'Install TravelMesh on your phone?':'Install TravelMesh on this computer? It opens in its own window.')+' It works offline once installed.';$('instgo').style.display='';inst.style.display='block'});
 $('instgo').onclick=async()=>{inst.style.display='none';if(deferred){deferred.prompt();await deferred.userChoice;deferred=null}};
 $('instx').onclick=()=>{inst.style.display='none';try{localStorage.setItem('inst-x','1')}catch(e){}};
 if(!standalone&&/iphone|ipad|ipod/i.test(navigator.userAgent)&&!seen()){$('instt').textContent='To install: tap the Share button in Safari, then “Add to Home Screen”.';$('instgo').style.display='none';inst.style.display='block'}
