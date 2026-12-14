@@ -16,6 +16,7 @@ A searchable London rail map you can install on your phone: all Tube lines, DLR,
 - 🏥 Hospitals from the NHS website's hospital list (NHS and independent), with major A&E departments marked and visible from further out; cards show phone, website, nearest A&E, stations and buses, and route from or to the hospital
 - 🎤 Voice: tap the microphone and say your journey, e.g. “from Woking to the London Eye”, “to St Peter’s Hospital” (from where you are) or “Waterloo to the nearest Costa”; the answer is read back
 - 📍 Live location sharing: share a private link; people who open it in TravelMesh see your position live until it ends or you stop. Positions are encrypted on the phone (AES-GCM, key only in the link) and relayed through ntfy.sh
+- 🅿️ Car parks: public car parks from OpenStreetMap plus TfL, APCOA, Q-Park and NCP lists, with spaces, charges, hours and one-tap Google Maps navigation; parking suggestions near your destination when driving
 - Find the nearest stations to a postcode or your location (postcodes via postcodes.io)
 - Works offline once installed
 
