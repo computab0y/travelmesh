@@ -176,7 +176,7 @@ addEventListener('load',go);setTimeout(go,4000);s.addEventListener('click',funct
 <div class="card" id="card"><button id="cx" class="cx" aria-label="Close details">✕</button><div class="cimg" id="cimg"></div><h2 id="cn"></h2><div class="meta" id="cm"></div><div id="cdep"></div><div id="cfac"></div><div id="cbus"></div><p id="cdesc"></p><a id="cpics" class="cpics" target="_blank" rel="noopener"></a><div class="chips" id="cl"></div><div class="cbtn"><button id="rf">Route from here</button><button id="rt">Route to here</button></div></div>
 <div id="lines"><div class="chips" id="lc"></div><div id="lst"></div></div>
 <div class="dock"><button id="lb">Lines</button><button id="rb2">Route</button><button id="nb">Nearest</button><button id="fit">Reset</button><button id="wp" hidden>Wallpaper</button></div>
-<div id="vov" hidden><div class="vbox"><div class="vpulse">🎤</div><div id="vtx" class="vtx">Listening…</div><div class="vhint">Say something like “how do I get to the London Eye from Woking”, “quickest way to Kings Cross by bus”, “take me home tomorrow at 8”, “step-free route to Bank”, “drive to Wembley”, “where’s the nearest car park?”, “cheapest car park at my destination” or “where am I?”.</div><button id="vx">Cancel</button></div></div>
+<div id="vov" hidden><div class="vbox"><div class="vpulse">🎤</div><div id="vtx" class="vtx">Listening…</div><div class="vhint">Say something like “how do I get to the London Eye from Woking”, “quickest way to Kings Cross by bus”, “take me home tomorrow at 8”, “step-free route to Bank”, “drive to Wembley”, “to Victoria Place car park”, “bike dock at Waterloo”, “where’s the nearest car park?”, “cheapest car park at my destination” or “where am I?”.</div><button id="vx">Cancel</button></div></div>
 <div id="shbar" hidden><span id="shtx">📍 Sharing your location</span><button id="shsend">Send link</button><button id="shstop">Stop</button></div>
 <div id="shov" hidden><div class="vbox"><h3 style="margin:0 0 6px">📍 Share my location</h3><p class="vhint">Send a private link. Whoever opens it in TravelMesh sees where you are, live, until it ends or you stop.</p>
 <label class="shl">Your name (shown to them)<input id="shnm" maxlength="24" placeholder="e.g. Ray"></label>
@@ -195,7 +195,7 @@ addEventListener('load',go);setTimeout(go,4000);s.addEventListener('click',funct
 <div class="sset"><b>Live SWR train times</b><p>Paste your Consumer key from the Rail Data Marketplace (“Live Departure Board” product). It’s kept only on this phone.</p>
 <form id="rdf" class="nrow"><input id="rdk" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your Consumer key" aria-label="Rail Data Marketplace Consumer key"><button type="submit">Save</button></form>
 <div class="row" style="margin-top:6px"><button id="rdt">Test</button><button id="rdr">Remove key</button></div><p id="rds" class="note"></p><div class="row" style="margin-top:6px"><button id="rdq">📲 Set up another phone</button></div><div id="rdqbox" hidden><p class="note">On the other phone, scan this with the camera, or open the link you send it. The key is then saved there. Treat this code and link like a password: anyone who has them can use your key.</p><p class="note"><b>If it doesn’t take:</b> the link may have opened in a different browser from the one TravelMesh is installed in (for example Samsung Internet instead of Chrome). Tap <b>Copy link</b>, send it to yourself, then on the other phone open TravelMesh → Settings → Rail Data key, paste the whole link into the key box and tap Save.</p><div id="rdqr" class="qr"></div><div class="row"><button id="rdsh">Send link</button><button id="rdcp">Copy link</button><button id="rdqx">Hide</button></div></div>
-<p class="note">Don’t have one? Register free at <a href="https://raildata.org.uk" target="_blank" rel="noopener">raildata.org.uk</a>.</p></div><p class="note" id="ver" style="text-align:center;margin:14px 0 4px">TravelMesh version 77 · 16 Dec 2026</p></div>
+<p class="note">Don’t have one? Register free at <a href="https://raildata.org.uk" target="_blank" rel="noopener">raildata.org.uk</a>.</p></div><p class="note" id="ver" style="text-align:center;margin:14px 0 4px">TravelMesh version 78 · 16 Dec 2026</p></div>
 <div class="modal" id="mod"><div class="mbox">
 <img id="pv" alt="Wallpaper preview">
 <div class="row"><button data-th="night" class="on">Night</button><button data-th="day">Day</button><button data-th="paper">Paper</button></div>
@@ -1296,30 +1296,43 @@ async function driveGo(nofly){rout.replaceChildren();TPATH=null;route=null;req()
 const SRC=window.SpeechRecognition||window.webkitSpeechRecognition;
 function lev(a,b){if(a===b)return 0;const m=a.length,n=b.length;if(!m||!n)return m||n;let pr=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const cu=[i];for(let j=1;j<=n;j++)cu[j]=Math.min(pr[j]+1,cu[j-1]+1,pr[j-1]+(a[i-1]===b[j-1]?0:1));pr=cu}return pr[n]}
 const vnorm=t=>norm(t).replace(/\b(the|station|stn|underground|tube|railway|rail)\b/g,' ').replace(/\s+/g,' ').trim();
-let VCAND=null;
-function vcands(){if(VCAND)return VCAND;const L=[];
+let VCAND=null,VSIG='';
+const cpName=n=>n.replace(/\s*\(.*?\)/g,'').trim(),hasCP=n=>/\b(car ?park|parking|park and ride|park & ride)\b/i.test(n);
+function vcands(){const sig=[ATTR.length,HOS.length,COF.length,CPS.length,BK.list.length,FOL.length].join('.');if(VCAND&&sig===VSIG)return VCAND;VSIG=sig;const L=[];
   for(const k in S){if(S[k].l&&S[k].l.length)L.push({k:vnorm(S[k].n),get:()=>S[k],w:1.02})}
   for(const a of ATTR)L.push({k:vnorm(a.n.replace(/\s*\(.*?\)/g,'')),get:()=>ep(a),w:1});
   for(const h of HOS)L.push({k:vnorm(h.n),get:()=>ep(h,'🏥 '+h.n),w:1});
-  for(const c of COF)if(c.b!=='x')L.push({k:vnorm((c.b==='c'?'costa ':'caffe nero ')+c.n),get:()=>ep(c,'☕ '+cbrand(c)+' '+c.n),w:.98});
+  for(const c of COF){const nm=cbrand(c)+(c.n?' '+c.n:'');L.push({k:vnorm(nm.replace('Caffè','caffe')),get:()=>ep(c,'☕ '+nm),w:.98})}
+  for(const c of CPS){if(!c.n)continue;const n=cpName(c.n),g=()=>ep(c,'🅿️ '+c.n);L.push({k:vnorm(n),get:g,w:1});
+    if(!hasCP(n))L.push({k:vnorm(n+' car park'),get:g,w:1});else{const bare=vnorm(n.replace(/\b(car ?park|parking)\b/ig,''));if(bare.length>3)L.push({k:bare,get:g,w:.95})}}
+  for(const b of BK.list){const n=b.n.replace(/\s*,\s*/g,' '),g=()=>ep(b,'🚲 '+b.n);L.push({k:vnorm(n+' bike dock'),get:g,w:.97},{k:vnorm(n+' santander'),get:g,w:.96})}
+  for(const f of FOL){const p=FPOS[f.t];if(!p||p.la==null)continue;const nm=f.n||'them';L.push({k:vnorm(nm),get:()=>ep({la:p.la,lo:p.lo},'📍 '+nm),w:1.01})}
   return VCAND=L}
 function vscore(q,c){if(!q||!c)return 0;if(q===c)return 1;const r=1-lev(q,c)/Math.max(q.length,c.length);let pre=0;if(c.startsWith(q+' ')||c.startsWith(q))pre=.9-(c.length-q.length)*.004;
-  const cs=c.slice(0,q.length),r2=(1-lev(q,cs)/Math.max(q.length,1))*.86;return Math.max(r,pre,r2)}
+  const cs=c.slice(0,q.length),r2=(1-lev(q,cs)/Math.max(q.length,1))*.86;
+  const qt=q.split(' '),ct=new Set(c.split(' ')),hit=qt.filter(x=>ct.has(x)).length,tok=qt.length>=2&&hit===qt.length?.97-Math.max(0,ct.size-hit)*.015:0;return Math.max(r,pre,r2,tok)}
 const vsk=t=>t.replace(/[aeiouy\s']/g,'').replace(/(.)\1+/g,'$1');
-function vfind(q){q=vnorm(q);if(!q)return null;const qs=vsk(q);let best=null,bs=0;for(const c of vcands()){const cs=vsk(c.k),sc=vscore(q,c.k)*c.w+(c.k[0]===q[0]?.03:0)+.06*(1-lev(qs,cs)/Math.max(qs.length,cs.length,1));if(sc>bs){bs=sc;best=c}}return bs>=.76?{e:best.get(),s:Math.min(1,bs)}:null}
+const vdig=t=>(t.match(/\d+/g)||[]).join(' ');
+function vfind(q){q=vnorm(q);if(!q)return null;const qs=vsk(q),qd=vdig(q);let best=null,bs=0;for(const c of vcands()){const cs=vsk(c.k),sc=vscore(q,c.k)*c.w*(qd&&vdig(c.k)!==qd&&!vdig(c.k).split(' ').includes(qd)?.85:1)+(c.k[0]===q[0]?.03:0)+.06*(1-lev(qs,cs)/Math.max(qs.length,cs.length,1));if(sc>bs){bs=sc;best=c}}return bs>=.76?{e:best.get(),s:Math.min(1,bs)}:null}
 const myLoc=()=>new Promise((ok,no)=>{if(!navigator.geolocation)return no();navigator.geolocation.getCurrentPosition(p=>ok(ep({la:p.coords.latitude,lo:p.coords.longitude},'📍 Your location')),no,{enableHighAccuracy:true,timeout:12000,maximumAge:60000})});
 async function vresolve(t,ref){t=t.trim();if(!t)return null;const n=norm(t);
   if(/^(here|my location|current location|where i am|me|my position)$/.test(n))return {e:await myLoc(),s:1};
   if(/^(my )?(home|house|place)$/.test(n)){const h=hwGet('home');if(h)return {e:h,s:1};throw 'nohome'}
   if(/^(my )?(work|office|job|workplace)$/.test(n)){const h=hwGet('work');if(h)return {e:h,s:1};throw 'nowork'}
   const pc=n.replace(/\s+/g,'').toUpperCase();if(/^[A-Z]{1,2}\d[A-Z\d]?\d[A-Z]{2}$/.test(pc)){try{const r=await (await fetch('https://api.postcodes.io/postcodes/'+pc)).json();if(r.result)return {e:ep({la:r.result.latitude,lo:r.result.longitude},'📍 '+r.result.postcode),s:1}}catch(e){}}
-  const nm=n.match(/^(?:the )?(?:nearest|closest)\s+(.+)$/);if(nm){const w=nm[1];let r0=ref;if(!r0){try{r0=await myLoc()}catch(e){return null}}
-    const near=(arr)=>arr.map(x=>[x,hav(r0.la,r0.lo,x.la,x.lo)]).sort((a,b)=>a[1]-b[1])[0];let hit=null;
-    if(/costa/.test(w))hit=near(COF.filter(c=>c.b==='c'));else if(/nero/.test(w))hit=near(COF.filter(c=>c.b==='n'));else if(/coffee|cafe/.test(w))hit=near(COF.filter(c=>c.b!=='x'));
-    else if(/a ?(and|n) ?e|aande|emergency|accident/.test(w))hit=near(HOS.filter(h=>h.t==='a'));else if(/hospital/.test(w))hit=near(HOS.filter(h=>h.t!=='p'));
-    else if(/car ?park|parking/.test(w))hit=near(CPS);
-    else if(/station|tube/.test(w)){const x=nearestTo(r0.la,r0.lo,1)[0];return x?{e:x.s,s:1}:null}
-    if(hit){const o=hit[0];return {e:o.cp?ep(o,'🅿️ '+o.n):o.t?ep(o,'🏥 '+o.n):ep(o,'☕ '+cbrand(o)+' '+o.n),s:1}}}
+  // "the nearest car park", "a car park near Woking", "bike dock at Waterloo"
+  const kind=w=>/costa express/.test(w)?['cof',COF.filter(c=>c.b==='x')]:/costa/.test(w)?['cof',COF.filter(c=>c.b==='c')]:/nero/.test(w)?['cof',COF.filter(c=>c.b==='n')]:/coffee|cafe/.test(w)?['cof',COF]
+    :/a ?(and|n) ?e\b|aande|emergency|accident/.test(w)?['hos',HOS.filter(h=>h.t==='a')]:/hospital/.test(w)?['hos',HOS.filter(h=>h.t!=='p')]
+    :/car ?park|parking|park and ride|somewhere to park|place to park/.test(w)?['cp',CPS]:/bike|cycle|dock|santander|boris/.test(w)?['bk',BK.list]
+    :/restaurant|somewhere to eat|place to eat|food/.test(w)?['at',ATTR.filter(a=>a.k==='r'&&!/^(bar|pub)/i.test(a.c))]:/\b(bar|pub|drink)/.test(w)?['at',ATTR.filter(a=>a.k==='r'&&/^(bar|pub)/i.test(a.c))]
+    :/attraction|museum|gallery|sight/.test(w)?['at',ATTR.filter(a=>a.k!=='r')]:/pier|boat/.test(w)?['st',Object.values(S).filter(s=>s.z==='pier'&&s.l.length)]:/station|tube|train/.test(w)?['st',null]:null;
+  const lab=(t,o)=>t==='cp'?ep(o,'🅿️ '+o.n):t==='hos'?ep(o,'🏥 '+o.n):t==='cof'?ep(o,'☕ '+cbrand(o)+(o.n?' '+o.n:'')):t==='bk'?ep(o,'🚲 '+o.n):t==='at'?ep(o):o;
+  const nm=n.match(/^(?:the |a |an |any )?(?:nearest|closest|local)\s+(.+?)(?:\s+(?:to|near|at|by|around|in)\s+(.+))?$/)||n.match(/^(?:the |a |an |any )?((?:costa express|costa|caffe nero|nero|coffee shop|cafe|car ?park|parking|bike dock|santander bike|bike|hospital|a and e|restaurant|pub|bar))\s+(?:near|at|by|around|in|next to|close to)\s+(.+)$/);
+  if(nm){if(/bike|cycle|dock|santander/.test(nm[1])&&!BK.list.length)await loadBikes(true);const kd=kind(nm[1]);if(kd){let r0=ref;
+      if(nm[2]){const z=await vresolve(nm[2],null);if(!z)return null;r0=z.e}if(!r0){try{r0=await myLoc()}catch(e){return null}}
+      if(kd[0]==='st'&&!kd[1]){const x=nearestTo(r0.la,r0.lo,1)[0];return x?{e:x.s,s:1}:null}
+      const hit=kd[1].map(x=>[x,hav(r0.la,r0.lo,x.la,x.lo)]).sort((a,b)=>a[1]-b[1])[0];if(hit)return {e:lab(kd[0],hit[0]),s:1}}}
+  if(/bike|dock|santander/.test(n)&&!BK.list.length)await loadBikes(true);
   return vfind(t)}
 // spoken options: "by bus", "step free", "by car", "tomorrow at 9", "in 20 minutes"…
 const VNUM={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,fifteen:15,twenty:20,thirty:30,forty:40,'forty five':45,fifty:50};
