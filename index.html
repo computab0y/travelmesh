@@ -176,7 +176,7 @@ addEventListener('load',go);setTimeout(go,4000);s.addEventListener('click',funct
 <div class="card" id="card"><button id="cx" class="cx" aria-label="Close details">✕</button><div class="cimg" id="cimg"></div><h2 id="cn"></h2><div class="meta" id="cm"></div><div id="cdep"></div><div id="cfac"></div><div id="cbus"></div><p id="cdesc"></p><a id="cpics" class="cpics" target="_blank" rel="noopener"></a><div class="chips" id="cl"></div><div class="cbtn"><button id="rf">Route from here</button><button id="rt">Route to here</button></div></div>
 <div id="lines"><div class="chips" id="lc"></div><div id="lst"></div></div>
 <div class="dock"><button id="lb">Lines</button><button id="rb2">Route</button><button id="nb">Nearest</button><button id="fit">Reset</button><button id="wp" hidden>Wallpaper</button></div>
-<div id="vov" hidden><div class="vbox"><div class="vpulse">🎤</div><div id="vtx" class="vtx">Listening…</div><div class="vhint">Say something like “from Woking to the London Eye”, “take me home”, “where’s the nearest car park?”, “cheapest car park at my destination” or “where am I?”.</div><button id="vx">Cancel</button></div></div>
+<div id="vov" hidden><div class="vbox"><div class="vpulse">🎤</div><div id="vtx" class="vtx">Listening…</div><div class="vhint">Say something like “how do I get to the London Eye from Woking”, “quickest way to Kings Cross by bus”, “take me home tomorrow at 8”, “step-free route to Bank”, “drive to Wembley”, “where’s the nearest car park?”, “cheapest car park at my destination” or “where am I?”.</div><button id="vx">Cancel</button></div></div>
 <div id="shbar" hidden><span id="shtx">📍 Sharing your location</span><button id="shsend">Send link</button><button id="shstop">Stop</button></div>
 <div id="shov" hidden><div class="vbox"><h3 style="margin:0 0 6px">📍 Share my location</h3><p class="vhint">Send a private link. Whoever opens it in TravelMesh sees where you are, live, until it ends or you stop.</p>
 <label class="shl">Your name (shown to them)<input id="shnm" maxlength="24" placeholder="e.g. Ray"></label>
@@ -195,7 +195,7 @@ addEventListener('load',go);setTimeout(go,4000);s.addEventListener('click',funct
 <div class="sset"><b>Live SWR train times</b><p>Paste your Consumer key from the Rail Data Marketplace (“Live Departure Board” product). It’s kept only on this phone.</p>
 <form id="rdf" class="nrow"><input id="rdk" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your Consumer key" aria-label="Rail Data Marketplace Consumer key"><button type="submit">Save</button></form>
 <div class="row" style="margin-top:6px"><button id="rdt">Test</button><button id="rdr">Remove key</button></div><p id="rds" class="note"></p><div class="row" style="margin-top:6px"><button id="rdq">📲 Set up another phone</button></div><div id="rdqbox" hidden><p class="note">On the other phone, scan this with the camera, or open the link you send it. The key is then saved there. Treat this code and link like a password: anyone who has them can use your key.</p><p class="note"><b>If it doesn’t take:</b> the link may have opened in a different browser from the one TravelMesh is installed in (for example Samsung Internet instead of Chrome). Tap <b>Copy link</b>, send it to yourself, then on the other phone open TravelMesh → Settings → Rail Data key, paste the whole link into the key box and tap Save.</p><div id="rdqr" class="qr"></div><div class="row"><button id="rdsh">Send link</button><button id="rdcp">Copy link</button><button id="rdqx">Hide</button></div></div>
-<p class="note">Don’t have one? Register free at <a href="https://raildata.org.uk" target="_blank" rel="noopener">raildata.org.uk</a>.</p></div><p class="note" id="ver" style="text-align:center;margin:14px 0 4px">TravelMesh version 76 · 12 Dec 2026</p></div>
+<p class="note">Don’t have one? Register free at <a href="https://raildata.org.uk" target="_blank" rel="noopener">raildata.org.uk</a>.</p></div><p class="note" id="ver" style="text-align:center;margin:14px 0 4px">TravelMesh version 77 · 16 Dec 2026</p></div>
 <div class="modal" id="mod"><div class="mbox">
 <img id="pv" alt="Wallpaper preview">
 <div class="row"><button data-th="night" class="on">Night</button><button data-th="day">Day</button><button data-th="paper">Paper</button></div>
@@ -1321,8 +1321,34 @@ async function vresolve(t,ref){t=t.trim();if(!t)return null;const n=norm(t);
     else if(/station|tube/.test(w)){const x=nearestTo(r0.la,r0.lo,1)[0];return x?{e:x.s,s:1}:null}
     if(hit){const o=hit[0];return {e:o.cp?ep(o,'🅿️ '+o.n):o.t?ep(o,'🏥 '+o.n):ep(o,'☕ '+cbrand(o)+' '+o.n),s:1}}}
   return vfind(t)}
-function vsplit(t){t=norm(t).replace(/^(ok|okay|hey|please)\s+/,'').replace(/\s+please$/,'')
-  .replace(/^(how (do|can) i get|how to get|take me|get me|i want to go|i need to go|i'?m going|directions|plan a (journey|route|trip)|route|journey|travel|head|go)\s*/,'').trim();
+// spoken options: "by bus", "step free", "by car", "tomorrow at 9", "in 20 minutes"…
+const VNUM={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,fifteen:15,twenty:20,thirty:30,forty:40,'forty five':45,fifty:50};
+function vopts(raw){let t=norm(raw).replace(/[?!,]/g,' ').replace(/\s+/g,' ').trim(),o={};
+  for(const k of Object.keys(VNUM).sort((a,b)=>b.length-a.length))t=t.replace(new RegExp('\\b(at|in|for|around|about|by|past|to) '+k+'\\b','g'),(m,p)=>p+' '+VNUM[k]);
+  const cut=re=>{const m=t.match(re);if(m)t=(t.slice(0,m.index)+' '+t.slice(m.index+m[0].length)).replace(/\s+/g,' ').trim();return m};
+  if(cut(/\b(?:(?:which|what) bus(?:es)? (?:do i (?:take|get|need)|should i (?:take|get)|can i (?:take|get)|goes|go)|(?:by|on|using|via|with|taking|take|catch|catching) (?:the |a )?bus(?:es)?|bus route|on buses)\b/))o.bus=true;
+  if(cut(/\b(?:(?:by|on|using|via|taking|take) (?:the )?(?:tube|train|trains|underground|rail|overground|elizabeth line)|(?:no|without|avoid(?:ing)?) (?:the )?bus(?:es)?)\b/))o.bus=false;
+  if(cut(/\b(?:step ?free|wheelchair (?:friendly|accessible)?|by wheelchair|in a wheelchair|accessible|no stairs|without stairs|avoid(?:ing)? stairs|with (?:a )?(?:pram|buggy|pushchair|wheelchair|suitcase|luggage))\b/))o.sf=true;
+  if(cut(/\b(?:by car|in the car|driving|drive)\b/))o.drive=true;
+  cut(/\b(?:walking|on foot|by foot|by public transport|on public transport|by public transit)\b/);
+  // when
+  const now=new Date();let day=null,hh=null,mm=0,amb=false;
+  if(cut(/\b(?:right )?now\b|\btoday\b|\bstraight away\b/))o.now=true;
+  if(cut(/\btomorrow\b/)){day=new Date(now);day.setDate(day.getDate()+1)}
+  const part=cut(/\b(?:(?:this|tomorrow) )?(morning|afternoon|evening|tonight|night)\b/);
+  let m;
+  if((m=cut(/\bin (\d+|an|a|half an) (minutes?|mins?|hours?|hrs?)\b/))){const n=m[1]==='half an'?30:/^an?$/.test(m[1])?1:+m[1],ms=n*(/^h/.test(m[2])?3600000:60000)*(m[1]==='half an'?1/60:1);const d=new Date(Date.now()+(m[1]==='half an'?1800000:ms));day=d;hh=d.getHours();mm=d.getMinutes()}
+  else if((m=cut(/\b(?:at |for |around |about |leaving (?:at )?|departing (?:at )?)?(half|quarter) (past|to) (\d{1,2})\b/))){hh=+m[3];mm=m[1]==='half'?30:15;if(m[2]==='to'){hh--;mm=45}amb=hh<12}
+  else if((m=cut(/\b(?:at|for|around|about|leaving(?: at)?|departing(?: at)?|leave at|go at)\s+(\d{1,4})(?:[: ](\d{2}))?\s*(am|pm|a m|p m|oclock)?\b/))||(m=cut(/\b(\d{1,2})(?:[: ](\d{2}))?\s*(am|pm|a m|p m|oclock)\b/))){
+    let h=+m[1],mi=m[2]?+m[2]:0;if(!m[2]&&m[1].length>=3){mi=h%100;h=Math.floor(h/100)}hh=h;mm=mi;const ap=(m[3]||'').replace(' ','');if(ap==='pm'&&hh<12)hh+=12;if(ap==='am'&&hh===12)hh=0;
+    amb=!/am|pm/.test(ap)&&hh<12}
+  if(amb){if(part&&/afternoon|evening|tonight|night/.test(part[1]))hh+=12;else if(!part&&!day&&hh<=7)hh+=12;else if(!part&&!day){const d=new Date(now);d.setHours(hh,mm,0,0);if(d<now&&hh+12<24&&new Date(now).setHours(hh+12,mm)>now)hh+=12}}
+  let soon=false;if(hh==null&&part){const dh={morning:9,afternoon:14,evening:19,tonight:19,night:20}[part[1]],d=new Date(now);d.setHours(dh,0,0,0);if(!day&&d<now){o.now=true;soon=true}else hh=dh}
+  if(hh!=null&&hh<24&&mm<60){const d=new Date(day||now);d.setHours(hh,mm,0,0);if(!day&&d<now-60000&&!part)d.setDate(d.getDate()+1);o.when=d}else if(day&&!soon){const d=new Date(day);d.setHours(9,0,0,0);o.when=d}
+  o.t=t.replace(/\b(to|from) \1\b/g,'$1').replace(/\b(please|thanks|thank you)\b/g,'').replace(/\s+/g,' ').trim();return o}
+const VPRE=/^(?:(?:ok|okay|hey|hi|please|so|right|um|erm|can you|could you|would you|tell me|show me|give me|find me|find|i want to know|i'?d like to know|do you know)\s+)*(?:how (?:do|can|would|should|could) (?:i|we) (?:get|go|travel|drive|walk)|how (?:to|best to) (?:get|go|travel)|how long (?:does|will|would|is) (?:it|the journey)(?: take)?(?: me)?(?: to (?:get|go|travel))?|how long to (?:get|go)|how far is it|what(?:s| is)? (?:the )?(?:quickest|fastest|best|easiest|shortest|simplest|quickest way and|most direct)? ?(?:way|route|journey|path|option|directions)(?: (?:to get|to go|to travel|there))?|(?:the )?(?:quickest|fastest|best|easiest|shortest|simplest) (?:way|route|journey)(?: (?:to get|to go))?|a (?:route|journey|way)|(?:a )?directions|take me|get me|bring me|(?:i|we) (?:want|need|would like|wanna|have) to (?:go|get|travel|be)|(?:i|we) (?:want|need) (?:a )?(?:route|directions)|(?:im|i am|we are|were) (?:going|heading|travelling|traveling)|navigate(?: me)?|plan (?:a |my )?(?:journey|route|trip)|route|journey|travel|head|go|get)\s*/;
+function vsplit(t){t=norm(t).replace(/[?!,]/g,' ').replace(/\s+/g,' ').trim();for(let i=0;i<3;i++){const n=t.replace(VPRE,'').trim();if(n===t)break;t=n}
+  t=t.replace(/\s+(?:please|now|then|from here)$/,'').replace(/^(?:there|over)\s+/,'').trim();if(/^(?:to |too |2 )?(?:get|go)\s+(?:to|too|2)\s/.test(t))t=t.replace(/^(?:to |too |2 )?(?:get|go)\s+/,'');
   let m=t.match(/^(?:from\s+)?(.+?)\s+(?:to|too|2|into|towards)\s+(.+)$/);if(m&&!/^(to|too|2)\s/.test(t))return {a:m[1].replace(/^from\s+/,''),b:m[2]};
   m=t.match(/^(?:to|too|2)\s+(.+?)(?:\s+from\s+(.+))?$/);if(m)return {a:m[2]||null,b:m[1]};
   m=t.match(/^from\s+(.+)$/);if(m)return {a:m[1],b:null};return {a:null,b:t}}
@@ -1342,14 +1368,18 @@ async function vhandle(alts){const vt=$('vtx');let best=null;
   for(const a of alts){if(await vask(a))return}
   if(alts.some(a=>/^(share|start sharing|send) (my )?(live )?location/.test(norm(a)))){$('vov').hidden=true;$('shgo').click();return}
   if(alts.some(a=>WHERE.test(norm(a).replace(/[^a-z ]/g,'').replace(/\s+/g,' ').trim()))){vwhere();return}
-  for(const raw of alts){const {a,b}=vsplit(raw);let B=null,A=null;if([a,b].some(x=>x&&/^(my )?(home|house)$/.test(norm(x)))&&!hwGet('home')){$('vov').hidden=true;toast('Set your home in Settings first (🏠 Home & work).');return}if([a,b].some(x=>x&&/^(my )?(work|office)$/.test(norm(x)))&&!hwGet('work')){$('vov').hidden=true;toast('Set your work in Settings first (🏠 Home & work).');return}const nb=b&&/^(the )?(nearest|closest)\b/.test(norm(b));
+  for(const raw of alts){const vo=vopts(raw);const {a,b}=vsplit(vo.t);let B=null,A=null;if([a,b].some(x=>x&&/^(my )?(home|house)$/.test(norm(x)))&&!hwGet('home')){$('vov').hidden=true;toast('Set your home in Settings first (🏠 Home & work).');return}if([a,b].some(x=>x&&/^(my )?(work|office)$/.test(norm(x)))&&!hwGet('work')){$('vov').hidden=true;toast('Set your work in Settings first (🏠 Home & work).');return}const nb=b&&/^(the )?(nearest|closest)\b/.test(norm(b));
     if(nb){try{A=a?await vresolve(a,null):null}catch(e){}try{B=await vresolve(b,A&&A.e)}catch(e){}}else{try{B=b?await vresolve(b,null):null}catch(e){}try{A=a?await vresolve(a,B&&B.e):null}catch(e){}}
-    const sc=(a?(A?A.s:0):.5)+(b?(B?B.s:0):.5);if(!best||sc>best.sc)best={sc,raw,a,b,A,B};if(sc>=1.9)break}
-  const {a,b,A,B,raw}=best;
+    const sc=(a?(A?A.s:0):.5)+(b?(B?B.s:0):.5);if(!best||sc>best.sc)best={sc,raw,a,b,A,B,vo};if(sc>=1.9)break}
+  const {a,b,A,B,raw,vo}=best;if(!b&&!a){$('vov').hidden=true;toast('Heard “'+raw+'”. Say where you want to go, for example “how do I get to Waterloo by bus”.');return}
   if((a&&!A)||(b&&!B)){$('vov').hidden=true;toast('Heard “'+raw+'”, but couldn’t find '+(b&&!B?'“'+b+'”':'“'+a+'”')+'. Try again or type it.');return}
   $('vov').hidden=true;let Ae=A&&A.e,Be=B&&B.e;
   if(!Ae&&Be){try{vt.textContent='Finding where you are…';Ae=await myLoc()}catch(e){toast('Couldn’t get your location. Say where you’re starting from too.')}}
-  rA=Ae||null;rB=Be||null;if(!rA)rA=null;VVOICE=true;openRoute(rA,rB);toast('Heard “'+raw+'”')}
+  rA=Ae||null;rB=Be||null;if(!rA)rA=null;VVOICE=true;
+  const how=[],sv=k=>{try{return localStorage.getItem(k)==='1'}catch(e){return false}};BUSR=vo.bus??sv('busr');$('rbus').checked=BUSR;if(vo.bus!==undefined)how.push(BUSR?'🚌 with buses':'no buses');SF=vo.sf||sv('sf');$('rsf').checked=SF;if(vo.sf)how.push('♿ step-free');
+  DRIVE=!!vo.drive;if(DRIVE)how.push('🚗 by car');
+  if(vo.when){const d=vo.when;$('rd').value=ymd(d);$('rtm').value=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');syncT();how.push('🕘 '+d.toLocaleString('en-GB',{weekday:'short',hour:'2-digit',minute:'2-digit'}))}else setNow();
+  openRoute(rA,rB);toast('Heard “'+raw+'”'+(how.length?' · '+how.join(' · '):''))}
 function vstart(){if(!SRC)return;try{VREC&&VREC.abort()}catch(e){}const r=new SRC();VREC=r;r.lang='en-GB';r.interimResults=true;r.maxAlternatives=4;r.continuous=false;
   $('vtx').textContent='Listening…';$('vov').hidden=false;let done=false;
   r.onresult=e=>{const res=e.results[e.results.length-1];$('vtx').textContent='“'+res[0].transcript+'”';if(res.isFinal&&!done){done=true;const alts=[...res].map(x=>x.transcript).filter(Boolean);$('vtx').textContent='Working it out…';vhandle(alts)}};
