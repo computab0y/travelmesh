@@ -176,7 +176,7 @@ addEventListener('load',go);setTimeout(go,4000);s.addEventListener('click',funct
 <div class="card" id="card"><button id="cx" class="cx" aria-label="Close details">✕</button><div class="cimg" id="cimg"></div><h2 id="cn"></h2><div class="meta" id="cm"></div><div id="cdep"></div><div id="cfac"></div><div id="cbus"></div><p id="cdesc"></p><a id="cpics" class="cpics" target="_blank" rel="noopener"></a><div class="chips" id="cl"></div><div class="cbtn"><button id="rf">Route from here</button><button id="rt">Route to here</button></div></div>
 <div id="lines"><div class="chips" id="lc"></div><div id="lst"></div></div>
 <div class="dock"><button id="lb">Lines</button><button id="rb2">Route</button><button id="nb">Nearest</button><button id="fit">Reset</button><button id="wp" hidden>Wallpaper</button></div>
-<div id="vov" hidden><div class="vbox"><div class="vpulse">🎤</div><div id="vtx" class="vtx">Listening…</div><div class="vhint">Say something like “how do I get to the London Eye from Woking”, “quickest way to Kings Cross by bus”, “take me home tomorrow at 8”, “step-free route to Bank”, “drive to Wembley”, “to Victoria Place car park”, “bike dock at Waterloo”, “where’s the nearest car park?”, “cheapest car park at my destination” or “where am I?”.</div><button id="vx">Cancel</button></div></div>
+<div id="vov" hidden><div class="vbox"><div class="vpulse">🎤</div><div id="vtx" class="vtx">Listening…</div><div class="vhint">Say something like “how do I get to the London Eye from Woking”, “quickest way to Kings Cross by bus”, “take me home tomorrow at 8”, “step-free route to Bank”, “next bus to Kings Cross”, “when do I need to leave to get the fast train home”, “drive to Wembley”, “to Victoria Place car park”, “bike dock at Waterloo”, “where’s the nearest car park?”, “cheapest car park at my destination” or “where am I?”.</div><button id="vx">Cancel</button></div></div>
 <div id="shbar" hidden><span id="shtx">📍 Sharing your location</span><button id="shsend">Send link</button><button id="shstop">Stop</button></div>
 <div id="shov" hidden><div class="vbox"><h3 style="margin:0 0 6px">📍 Share my location</h3><p class="vhint">Send a private link. Whoever opens it in TravelMesh sees where you are, live, until it ends or you stop.</p>
 <label class="shl">Your name (shown to them)<input id="shnm" maxlength="24" placeholder="e.g. Ray"></label>
@@ -195,7 +195,7 @@ addEventListener('load',go);setTimeout(go,4000);s.addEventListener('click',funct
 <div class="sset"><b>Live SWR train times</b><p>Paste your Consumer key from the Rail Data Marketplace (“Live Departure Board” product). It’s kept only on this phone.</p>
 <form id="rdf" class="nrow"><input id="rdk" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your Consumer key" aria-label="Rail Data Marketplace Consumer key"><button type="submit">Save</button></form>
 <div class="row" style="margin-top:6px"><button id="rdt">Test</button><button id="rdr">Remove key</button></div><p id="rds" class="note"></p><div class="row" style="margin-top:6px"><button id="rdq">📲 Set up another phone</button></div><div id="rdqbox" hidden><p class="note">On the other phone, scan this with the camera, or open the link you send it. The key is then saved there. Treat this code and link like a password: anyone who has them can use your key.</p><p class="note"><b>If it doesn’t take:</b> the link may have opened in a different browser from the one TravelMesh is installed in (for example Samsung Internet instead of Chrome). Tap <b>Copy link</b>, send it to yourself, then on the other phone open TravelMesh → Settings → Rail Data key, paste the whole link into the key box and tap Save.</p><div id="rdqr" class="qr"></div><div class="row"><button id="rdsh">Send link</button><button id="rdcp">Copy link</button><button id="rdqx">Hide</button></div></div>
-<p class="note">Don’t have one? Register free at <a href="https://raildata.org.uk" target="_blank" rel="noopener">raildata.org.uk</a>.</p></div><p class="note" id="ver" style="text-align:center;margin:14px 0 4px">TravelMesh version 79 · 16 Dec 2026</p></div>
+<p class="note">Don’t have one? Register free at <a href="https://raildata.org.uk" target="_blank" rel="noopener">raildata.org.uk</a>.</p></div><p class="note" id="ver" style="text-align:center;margin:14px 0 4px">TravelMesh version 80 · 16 Dec 2026</p></div>
 <div class="modal" id="mod"><div class="mbox">
 <img id="pv" alt="Wallpaper preview">
 <div class="row"><button data-th="night" class="on">Night</button><button data-th="day">Day</button><button data-th="paper">Paper</button></div>
@@ -473,7 +473,7 @@ function build(A,B,X){const r=plan(A,B,X);if(!r)return null;const legs=[];
 const rp=$('rp'),rs=$('rsug'),rout=$('rout');let rA=null,rB=null,rfocus=null;
 function openRoute(a,b){ALTAVOID=null;closeWalk();if(a!==undefined&&a!==null)rA=a;if(b!==undefined&&b!==null)rB=b;closeUI();card.style.display='none';rp.style.display='block';document.querySelector('.top').style.display='none';
   $('ra').value=rA?rA.n:'';$('rb').value=rB?rB.n:'';if(!rA)$('ra').focus();else if(!rB)$('rb').focus();go()}
-function clearRoute(){ALTAVOID=null;BUSONLY=false;route=null;TPATH=null;DRIVE=false;rp.style.display='none';document.querySelector('.top').style.display='';rout.replaceChildren();req()}
+function clearRoute(){ALTAVOID=null;BUSONLY=false;VNEXT=null;route=null;TPATH=null;DRIVE=false;rp.style.display='none';document.querySelector('.top').style.display='';rout.replaceChildren();req()}
 function rsearch(inp){const t=norm(inp.value);rs.replaceChildren();if(!t){rs.style.display='none';return}
   const st=Object.values(S).filter(s=>s.key.includes(t)).sort((a,b)=>(b.key.startsWith(t)-a.key.startsWith(t))||a.n.localeCompare(b.n)).slice(0,8);
   for(const s of st){const b=el('button');b.append(el('span',{},s.n));const d=el('span',{className:'dots'});s.l.forEach(l=>{const i=el('i');i.style.background=L[l].c;d.append(i)});b.append(d);
@@ -493,7 +493,7 @@ function go(nofly){if(DRIVE){driveGo(nofly);return}rout.replaceChildren();TPATH=
   if(rA===rB){rout.append(el('p',{className:'note'},'Pick two different stations.'));route=null;req();return}
   if(SV.none){rout.append(el('p',{className:'warn'},SV.none));route=null;req();return}
   {const hid=l=>(!SWRON&&(l>=22&&l<=24||l==30))||(!BOATS&&l>=25&&l<=28),only=[rA,rB].find(x=>!x.pl&&x.l.filter(l=>l!==29).every(hid));if(only){const bt=only.l.some(l=>l>=25&&l<=28);rout.append(el('p',{className:'warn'},only.n+' is only served by '+(bt?'river boats':'South Western Railway')+', which '+(bt?'are':'is')+' turned off. Turn on “'+(bt?'River boats':'SWR trains')+'” under Lines.'));route=null;req();return}}
-  if(SF||BUSR||BUSONLY){sfGo(nofly);return}
+  if(SF||BUSR||BUSONLY||VNEXT){sfGo(nofly);return}
   const SVx=ALTAVOID?{...SV,off:new Set([...SV.off,...ALTAVOID])}:SV;const r=buildP(rA,rB,SVx);
   if(r&&r.walkOnly){route=null;const sum=el('div',{className:'rsum'});sum.append(el('b',{},'About '+dmin(r.walkOnly)),el('span',{},'Quickest on foot'));rout.append(sum,walkBox('Start at '+rA.n,rB.n,r.walkOnly,rA,rB),el('div',{className:'lh end'},'Arrive at '+rB.n),el('p',{className:'note'},'It’s about as quick to walk as to take a train here. Walking time is an estimate.'));driveTeaser();req();return}
   if(!r){rout.append(el('p',{className:'warn'},'No route on the lines running at this time. '+(SV.night?'The Night Tube only runs on some lines. Try a time after 05:30.':'Too many sections are closed: try another time or check TfL.')));notes(null);route=null;req();return}
@@ -979,7 +979,7 @@ async function leaveBy(r){const k=r.legs.findIndex(g=>(g.line>=22&&g.line<=24||g
 
 // ---------- step-free routes (TfL journey planner) ----------
 let SF=false;try{SF=localStorage.getItem('sf')==='1'}catch(e){}
-var BUSONLY=false;let BUSR=false;try{BUSR=localStorage.getItem('busr')==='1'}catch(e){}$('rbus').checked=BUSR;$('rbus').onchange=()=>{BUSONLY=false;BUSR=$('rbus').checked;try{localStorage.setItem('busr',BUSR?'1':'0')}catch(e){}go()};
+var BUSONLY=false,VNEXT=null,VFAST=false;let BUSR=false;try{BUSR=localStorage.getItem('busr')==='1'}catch(e){}$('rbus').checked=BUSR;$('rbus').onchange=()=>{BUSONLY=false;VNEXT=null;BUSR=$('rbus').checked;try{localStorage.setItem('busr',BUSR?'1':'0')}catch(e){}go()};
 $('rsf').checked=SF;$('rsf').onchange=()=>{SF=$('rsf').checked;try{localStorage.setItem('sf',SF?'1':'0')}catch(e){}go()};
 let LIFTS={t:0,list:[]};
 async function loadLifts(){if(Date.now()-LIFTS.t<300000)return LIFTS.list;try{LIFTS={t:Date.now(),list:await tfl('/Disruptions/Lifts/v2/')}}catch(e){}return LIFTS.list}
@@ -989,13 +989,13 @@ const keyFor=p=>{if(!p)return null;if(p.id&&NAP[p.id])return NAP[p.id];if(p.napt
 function fitRoute(r){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;[...[...r.set].map(id=>S[id]),...[rA,rB].filter(e=>e&&e.pl)].forEach(s=>{x0=Math.min(x0,s.x);x1=Math.max(x1,s.x);y0=Math.min(y0,s.y);y1=Math.max(y1,s.y)});if(x0>x1)return;
   const top=40,bot=Math.min(rp.offsetHeight,H*.55)+80,avail=Math.max(120,H-top-bot),sc=clampFit(Math.min((W-170)/(x1-x0||1),avail/(y1-y0||1)));fly({x:(x0+x1)/2,y:(y0+y1)/2-((top-bot)/2)/sc,s:sc})}
 let SFT=0;
-async function sfGo(nofly){const tok=++SFT,A=rA,B=rB,T=when();route=null;req();
+async function sfGo(nofly){const tok=++SFT,A=rA,B=rB,T=when();route=null;req();if(VNEXT)VVOICE=false;
   rout.append(el('p',{className:'note'},(SF?'♿ Asking TfL’s journey planner for a step-free route':'🚌 Asking TfL’s journey planner for routes with buses')+(BUSONLY?' (buses only)…':'…')));
-  const pt=s=>napOf(s)||(s.la+','+s.lo),q='?'+(SF?'accessibilityPreference=StepFreeToPlatform&':'')+'mode='+(BUSONLY?'bus,walking':'tube,dlr,overground,elizabeth-line,national-rail,cable-car,walking'+(BUSR?',bus':''))+'&date='+ymd(T).replace(/-/g,'')+'&time='+hm(T).replace(':','')+'&timeIs=Departing&walkingSpeed='+(SF?'Slow':'Average');
+  const pt=s=>napOf(s)||(s.la+','+s.lo),q='?'+(SF?'accessibilityPreference=StepFreeToPlatform&':'')+'mode='+(BUSONLY?'bus,walking':VNEXT==='train'?'tube,dlr,overground,elizabeth-line,national-rail,walking':'tube,dlr,overground,elizabeth-line,national-rail,cable-car,walking'+(BUSR?',bus':''))+'&date='+ymd(T).replace(/-/g,'')+'&time='+hm(T).replace(':','')+'&timeIs=Departing&walkingSpeed='+(SF?'Slow':'Average');
   let j;try{j=await tfl('/Journey/JourneyResults/'+encodeURIComponent(pt(A))+'/to/'+encodeURIComponent(pt(B))+q)}catch(e){if(tok!==SFT)return;rout.replaceChildren(el('p',{className:'warn'},'Couldn’t get a route from TfL'+(navigator.onLine===false?' (you’re offline).':'. Try again, or untick '+(SF?'Step-free':'Include buses')+' to see the usual route.')));return}
   if(tok!==SFT||rA!==A||rB!==B)return;rout.replaceChildren();await loadLifts();if(tok!==SFT)return;
   const js=j.journeys||[];const allOpt=()=>{const b=el('button',{className:'atog'},'🚆 Show all options, not just buses');b.onclick=()=>{BUSONLY=false;go()};return b};if(!js.length){rout.append(el('p',{className:'warn'},'TfL couldn’t find a '+(SF?'step-free ':'')+(BUSONLY?'bus ':'')+'route between these places at that time.'));if(BUSONLY)rout.append(allOpt());return}
-  const jr=js[0],ride=jr.legs.filter(l=>l.mode.id!=='walking'),ch=Math.max(0,ride.length-1);
+  const jr=VFAST?js.slice(0,5).reduce((a,b)=>b.duration<a.duration?b:a):js[0],ride=jr.legs.filter(l=>l.mode.id!=='walking'),ch=Math.max(0,ride.length-1);
   const sum=el('div',{className:'rsum'});sum.append(el('b',{},(SF?'♿ ':'')+'About '+dmin(jr.duration)),el('span',{},ch?ch+(ch>1?' changes':' change'):'No changes'));rout.append(sum);
   rout.append(el('p',{className:'note'},(BUSONLY?'Buses only'+(SF?', step-free,':'')+' from':SF?'Step-free from street to platform, from':'Includes buses, from')+' TfL’s journey planner. Leave '+hm(new Date(jr.startDateTime))+', arrive '+hm(new Date(jr.arrivalDateTime))+'.'+(SF?' There may still be a gap or step between platform and train.':'')));
   const legs=[],stopsSeen=new Set(),segs=[],marks=[];
@@ -1016,6 +1016,15 @@ async function sfGo(nofly){const tok=++SFT,A=rA,B=rB,T=when();route=null;req();
     const dis=(l.disruptions||[]).filter(d=>d.description).slice(0,1);dis.forEach(d=>box.append(el('div',{className:'lnote'},'⚠ '+clip(d.description))));rout.append(box);
     if(n&&!walk){const ks=[keyFor(l.departurePoint),...((l.path&&l.path.stopPoints)||[]).map(keyFor)].filter(Boolean).map(Number).filter((v,ix,a)=>ix===0||v!==a[ix-1]);if(ks.length>1){legs.push({line:n,stops:ks});ks.forEach(k=>stopsSeen.add(String(k)))}}});
   rout.append(el('div',{className:'lh end'},'Arrive at '+B.n));if(BUSONLY)rout.append(allOpt());
+  if(VNEXT){const kind=VNEXT,fast=VFAST;VNEXT=null;VFAST=false;const r1=ride[0];if(r1){const dp=r1.departurePoint||{},ro=(r1.routeOptions||[])[0]||{},nm=x=>(x||'').replace(/ (Underground|Rail|DLR)? ?Station$/,''),bus=r1.mode.id==='bus',
+      what=bus?(ro.name||'')+' bus':(r1.instruction.summary||'').replace(/^Take the /i,'').replace(/ towards .*$/,''),at=hm(new Date(r1.departureTime)),stop=nm(dp.commonName)+(bus&&dp.stopLetter&&!/^->/.test(dp.stopLetter)?' (stop '+dp.stopLetter+')':''),
+      lv=Math.round((new Date(jr.startDateTime)-Date.now())/60000),walkTo=jr.legs[0]&&jr.legs[0].mode.id==='walking'?Math.round(jr.legs[0].duration):0;
+    const dest0=B.n.replace(/^[^A-Za-z0-9]+/,''),dest=/^home$/i.test(dest0)?'home':/^work$/i.test(dest0)?'work':dest0,destP=dest==='home'?'home':'to '+dest,noun=bus?'bus':'train',leave=lv<=1?'now':'at '+hm(new Date(jr.startDateTime)),
+      msg=(kind==='any'?'To get '+destP+', leave '+leave+' and take the '+what+' at '+at+' from '+stop+'.':(fast?'Fastest ':'Next ')+noun+' '+destP+': the '+what+' at '+at+' from '+stop+'.'+(walkTo?' It’s about '+dmin(walkTo)+' walk, so leave '+leave+'.':''))+' You arrive at '+hm(new Date(jr.arrivalDateTime))+(fast?', about '+dmin(jr.duration)+' door to door.':'.');
+    const nb=el('div',{className:'lnote'},'🕘 '+msg);rout.insertBefore(nb,rout.querySelector('.rsum').nextSibling);
+    const say=t=>{try{if('speechSynthesis' in window){const u=new SpeechSynthesisUtterance(t.replace(/’/g,"'"));u.lang='en-GB';speechSynthesis.cancel();speechSynthesis.speak(u)}}catch(e){}};
+    const lvEl=bus?rout.querySelector('.leg .live'):null;if(lvEl){let n=0;const iv=setInterval(()=>{n++;const t=lvEl.textContent;if(/^Live: next/.test(t)||/^No live/.test(t)||!lvEl.isConnected||n>12){clearInterval(iv);say(msg+(/^Live: next/.test(t)?' '+t.replace(/^Live: /,'Live times: ')+'.':''))}},250)}else say(msg)}
+  else{const m='I couldn’t find a '+(kind==='bus'?'bus':kind==='any'?'route':'train')+' for that journey right now.';rout.append(el('p',{className:'warn'},m))}}
   {const all=segs.flatMap(g=>g.pts);if(all.length){marks.unshift({p:all[0],c:'#0b8043',t:'A'});marks.push({p:all[all.length-1],c:'#d93025',t:'B'});TPATH={segs,marks,all}}}
   const lf=SF?[...new Set([A,B,...[...stopsSeen].map(k=>S[k])])].filter(x=>x&&!x.pl).flatMap(liftsAt):[];[...new Set(lf)].forEach(x=>rout.append(el('p',{className:'warn'},'🛗 '+x.message)));
   if(js.length>1){const d=el('details');d.append(el('summary',{},'Other '+(SF?'step-free ':'')+'options ('+(js.length-1)+')'));js.slice(1,4).forEach(x=>d.append(el('p',{className:'wk'},dmin(x.duration)+' · leave '+hm(new Date(x.startDateTime))+' · '+x.legs.filter(l=>l.mode.id!=='walking').map(l=>l.instruction.summary).join(', then '))));rout.append(d)}
@@ -1339,6 +1348,11 @@ const VNUM={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:1
 function vopts(raw){let t=norm(raw).replace(/[?!,]/g,' ').replace(/\s+/g,' ').trim(),o={};
   for(const k of Object.keys(VNUM).sort((a,b)=>b.length-a.length))t=t.replace(new RegExp('\\b(at|in|for|around|about|by|past|to) '+k+'\\b','g'),(m,p)=>p+' '+VNUM[k]);
   const cut=re=>{const m=t.match(re);if(m)t=(t.slice(0,m.index)+' '+t.slice(m.index+m[0].length)).replace(/\s+/g,' ').trim();return m};
+  {const lv=cut(/\b(?:what time|when) (?:do|should|must|shall|would) (?:i|we) (?:need to |have to |ought to )?(?:leave|set off|go|head off)(?: (?:to (?:get|catch|make)|for|in time for))?(?: (?:the|a|my))?(?: (fast|fastest|quick|quickest|express|direct|next|last))?(?: (bus|train|tube))?\b/);
+   if(lv){o.next=lv[2]?(lv[2]==='bus'?'bus':'train'):'any';if(lv[1]&&/fast|quick|express|direct/.test(lv[1]))o.fast=true;if(o.next==='bus')o.bus='only';else if(o.next==='train')o.bus=false;o.now=true}
+   {const fx=cut(/\b(?:the |a )?(fast|fastest|quick|quickest|express|direct) (train|bus|tube)\b/);if(fx){o.fast=true;if(!o.next){o.next=fx[2]==='bus'?'bus':'train';o.bus=o.next==='bus'?'only':false}}}
+   const nx=o.next?null:cut(/\b(?:(?:what time|when)(?: is|s| will| does| do)?(?: the| my)? )?next (bus|buses|train|trains|tube|tubes|overground|dlr|elizabeth line|rail service|service)(?: (?:leave|leaves|go|goes|depart|departs|come|coming|due))?\b/)||cut(/\b(?:what time|when)(?: is|s| does| do)?(?: the| my)? (bus|train|tube)(?: (?:leave|go|depart))?\b/);
+   if(nx&&!o.next){o.next=/bus/.test(nx[1])?'bus':'train';if(o.next==='bus')o.bus='only';else o.bus=false}}
   if(cut(/\b(?:with|including|include|and) (?:the )?bus(?:es)?\b/))o.bus=true;
   if(cut(/\b(?:(?:which|what) bus(?:es)? (?:do i (?:take|get|need)|should i (?:take|get)|can i (?:take|get)|goes|go)|(?:by|on|using|via|taking|take|catch|catching|get) (?:the |a )?bus(?:es)?|bus route|on buses|bus only|buses only|just (?:the )?bus(?:es)?)\b/))o.bus='only';
   if(cut(/\b(?:(?:by|on|using|via|taking|take) (?:the )?(?:tube|train|trains|underground|rail|overground|elizabeth line)|(?:no|without|avoid(?:ing)?) (?:the )?bus(?:es)?)\b/))o.bus=false;
@@ -1365,7 +1379,7 @@ function vsplit(t){t=norm(t).replace(/[?!,]/g,' ').replace(/\s+/g,' ').trim();fo
   t=t.replace(/\s+(?:please|now|then|from here)$/,'').replace(/^(?:there|over)\s+/,'').trim();if(/^(?:to |too |2 )?(?:get|go)\s+(?:to|too|2)\s/.test(t))t=t.replace(/^(?:to |too |2 )?(?:get|go)\s+/,'');
   let m=t.match(/^(?:from\s+)?(.+?)\s+(?:to|too|2|into|towards)\s+(.+)$/);if(m&&!/^(to|too|2)\s/.test(t))return {a:m[1].replace(/^from\s+/,''),b:m[2]};
   m=t.match(/^(?:to|too|2)\s+(.+?)(?:\s+from\s+(.+))?$/);if(m)return {a:m[2]||null,b:m[1]};
-  m=t.match(/^from\s+(.+)$/);if(m)return {a:m[1],b:null};return {a:null,b:t}}
+  m=t.match(/^from\s+(.+)$/);if(m)return {a:m[1],b:null};m=t.match(/^(.+?)\s+from\s+(.+)$/);if(m)return {a:m[2],b:m[1]};return {a:null,b:t}}
 let VREC=null,VVOICE=false;
 const WHERE=/^(where am i|where are we|where am i now|where i am|whats my (current )?(location|position|address)|what is my (current )?(location|position|address)|my (current )?(location|position)|show (me )?(my )?(current )?location|find me|locate me)$/;
 async function vwhere(){$('vtx').textContent='Finding where you are…';let me;try{me=await new Promise((ok,no)=>navigator.geolocation?navigator.geolocation.getCurrentPosition(ok,no,{enableHighAccuracy:true,timeout:15000,maximumAge:30000}):no())}catch(e){$('vov').hidden=true;toast('Couldn’t get your location. Check location is allowed for TravelMesh.');return}
@@ -1390,7 +1404,7 @@ async function vhandle(alts){const vt=$('vtx');let best=null;
   $('vov').hidden=true;let Ae=A&&A.e,Be=B&&B.e;
   if(!Ae&&Be){try{vt.textContent='Finding where you are…';Ae=await myLoc()}catch(e){toast('Couldn’t get your location. Say where you’re starting from too.')}}
   rA=Ae||null;rB=Be||null;if(!rA)rA=null;VVOICE=true;
-  const how=[],sv=k=>{try{return localStorage.getItem(k)==='1'}catch(e){return false}};BUSONLY=vo.bus==='only';BUSR=vo.bus===undefined?sv('busr'):!!vo.bus;$('rbus').checked=BUSR;if(vo.bus!==undefined)how.push(BUSONLY?'🚌 buses only':BUSR?'🚌 with buses':'no buses');SF=vo.sf||sv('sf');$('rsf').checked=SF;if(vo.sf)how.push('♿ step-free');
+  const how=[],sv=k=>{try{return localStorage.getItem(k)==='1'}catch(e){return false}};BUSONLY=vo.bus==='only';VNEXT=vo.next||null;VFAST=!!vo.fast;BUSR=vo.bus===undefined?sv('busr'):!!vo.bus;$('rbus').checked=BUSR;if(vo.bus!==undefined)how.push(BUSONLY?'🚌 buses only':BUSR?'🚌 with buses':'no buses');SF=vo.sf||sv('sf');$('rsf').checked=SF;if(vo.sf)how.push('♿ step-free');
   DRIVE=!!vo.drive;if(DRIVE)how.push('🚗 by car');
   if(vo.when){const d=vo.when;$('rd').value=ymd(d);$('rtm').value=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');syncT();how.push('🕘 '+d.toLocaleString('en-GB',{weekday:'short',hour:'2-digit',minute:'2-digit'}))}else setNow();
   openRoute(rA,rB);toast('Heard “'+raw+'”'+(how.length?' · '+how.join(' · '):''))}
