@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="tm_ground">#0A3A42</color>
+    <color name="tm_ink">#FFFFFF</color>
+    <color name="tm_soft">#B6C4C6</color>
+    <color name="tm_accent">#8EE3EB</color>
+    <color name="tm_tap">#22FFFFFF</color>
+</resources>

@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "uk.co.travelmesh.app",
+    "sha256_cert_fingerprints": ["E4:AF:C4:D2:D2:1D:53:46:CF:2D:9C:7B:31:E5:ED:8C:06:E9:90:54:80:9A:00:E1:23:83:33:C4:2F:03:FB:D7"]
+  }
+}]
