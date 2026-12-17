@@ -190,12 +190,12 @@ addEventListener('load',go);setTimeout(go,4000);s.addEventListener('click',funct
 <div class="np" id="lsp"><div class="rh"><h3>Line status</h3><button id="lspx" aria-label="Close line status">Close</button></div><div id="lsout"></div><button class="npend" onclick="document.getElementById('lspx').click()">Close</button></div>
 <div class="np" id="wp2"><div class="rh"><h3 id="wt">Walking directions</h3><button id="wx" aria-label="Close walking directions">Close</button></div><div id="wout"></div></div>
 <div class="np" id="sp"><div class="rh"><h3>Settings</h3><button id="spx" aria-label="Close settings">Close</button></div>
-<div class="sset"><b>Show on map</b><p>Turn these on or off. Trains and boats you turn off are also left out of routes.</p><button id="atog" class="atog">★ Attractions on map: On</button><button id="etog" class="atog">🍴 Restaurants &amp; bars on map: On</button><button id="stog" class="atog">🚆 National Rail (SWR, Thameslink): On</button><button id="btog" class="atog">⛴ River boats: On</button><button id="ktog" class="atog">🚲 Santander Cycles docks: Off</button><button id="ctog" class="atog">☕ Costa &amp; Caffè Nero: On</button><button id="htog" class="atog">🏥 Hospitals: On</button><button id="ptog" class="atog">🅿️ Car parks: On</button></div><h4 class="shh">🏠 Home &amp; work</h4><div class="hw"><div class="hwr"><b>🏠 Home</b><span id="hwh">Not set</span><button id="hwhs">Set</button></div><div class="hwr"><b>💼 Work</b><span id="hww">Not set</span><button id="hwws">Set</button></div></div><p class="note">Then say or type “home” or “work”, e.g. “take me home” or “work to home”. Saved only on this phone.</p><h4 class="shh">📍 Location sharing</h4><button id="shgo" class="atog">📍 Share my location</button><button id="shpaste" class="atog">📋 Paste a link someone sent you</button><div id="shppl"></div><p class="note">Only people you send your link to can see you, and only while you’re sharing. Locations are encrypted on your phone before they’re sent.</p>
+<div class="sset"><b>Show on map</b><p>Turn these on or off. Trains and boats you turn off are also left out of routes.</p><button id="atog" class="atog">★ Attractions on map: On</button><button id="etog" class="atog">🍴 Restaurants &amp; bars on map: On</button><button id="stog" class="atog">🚆 National Rail (SWR, Thameslink): On</button><button id="btog" class="atog">⛴ River boats: On</button><button id="ktog" class="atog">🚲 Santander Cycles docks: Off</button><button id="ctog" class="atog">☕ Costa &amp; Caffè Nero: On</button><button id="htog" class="atog">🏥 Hospitals: On</button><button id="ptog" class="atog">🅿️ Car parks: On</button><button id="ttog" class="atog">🎭 Theatres: On</button></div><h4 class="shh">🏠 Home &amp; work</h4><div class="hw"><div class="hwr"><b>🏠 Home</b><span id="hwh">Not set</span><button id="hwhs">Set</button></div><div class="hwr"><b>💼 Work</b><span id="hww">Not set</span><button id="hwws">Set</button></div></div><p class="note">Then say or type “home” or “work”, e.g. “take me home” or “work to home”. Saved only on this phone.</p><h4 class="shh">📍 Location sharing</h4><button id="shgo" class="atog">📍 Share my location</button><button id="shpaste" class="atog">📋 Paste a link someone sent you</button><div id="shppl"></div><p class="note">Only people you send your link to can see you, and only while you’re sharing. Locations are encrypted on your phone before they’re sent.</p>
 <div class="sset"><b>Restaurants &amp; bars filter</b><p>Choose what shows on the map.</p><div class="seg" id="efs"><button data-k="all">All</button><button data-k="food">Restaurants</button><button data-k="bars">Bars &amp; pubs</button><button data-k="themed">Themed</button></div><input id="efq" class="efq" placeholder="Cuisine or name, e.g. Italian, sushi, pizza" autocomplete="off" aria-label="Filter restaurants by cuisine or name"><p class="note" id="efn"></p><p class="note">Opening hours aren’t in the app; the Google Maps link on each restaurant shows them.</p></div>
 <div class="sset"><b>Live SWR train times</b><p>Paste your Consumer key from the Rail Data Marketplace (“Live Departure Board” product). It’s kept only on this phone.</p>
 <form id="rdf" class="nrow"><input id="rdk" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your Consumer key" aria-label="Rail Data Marketplace Consumer key"><button type="submit">Save</button></form>
 <div class="row" style="margin-top:6px"><button id="rdt">Test</button><button id="rdr">Remove key</button></div><p id="rds" class="note"></p><div class="row" style="margin-top:6px"><button id="rdq">📲 Set up another phone</button></div><div id="rdqbox" hidden><p class="note">On the other phone, scan this with the camera, or open the link you send it. The key is then saved there. Treat this code and link like a password: anyone who has them can use your key.</p><p class="note"><b>If it doesn’t take:</b> the link may have opened in a different browser from the one TravelMesh is installed in (for example Samsung Internet instead of Chrome). Tap <b>Copy link</b>, send it to yourself, then on the other phone open TravelMesh → Settings → Rail Data key, paste the whole link into the key box and tap Save.</p><div id="rdqr" class="qr"></div><div class="row"><button id="rdsh">Send link</button><button id="rdcp">Copy link</button><button id="rdqx">Hide</button></div></div>
-<p class="note">Don’t have one? Register free at <a href="https://raildata.org.uk" target="_blank" rel="noopener">raildata.org.uk</a>.</p></div><p class="note" id="andl" style="text-align:center;margin:12px 0 0">📱 Android: <a href="/android-app/TravelMesh.apk">get the TravelMesh app</a> with a Line Status widget that updates on its own.</p><p class="note" id="ver" style="text-align:center;margin:14px 0 4px">TravelMesh version 83 · 17 Dec 2026</p></div>
+<p class="note">Don’t have one? Register free at <a href="https://raildata.org.uk" target="_blank" rel="noopener">raildata.org.uk</a>.</p></div><p class="note" id="andl" style="text-align:center;margin:12px 0 0">📱 Android: <a href="/android-app/TravelMesh.apk">get the TravelMesh app</a> with a Line Status widget that updates on its own.</p><p class="note" id="ver" style="text-align:center;margin:14px 0 4px">TravelMesh version 84 · 17 Dec 2026</p></div>
 <div class="modal" id="mod"><div class="mbox">
 <img id="pv" alt="Wallpaper preview">
 <div class="row"><button data-th="night" class="on">Night</button><button data-th="day">Day</button><button data-th="paper">Paper</button></div>
@@ -336,7 +336,7 @@ function drawTiles(){TATTR=false;const c=ctx,cx=view.x,cy=view.y,[la0]=unproj(cx
   c.restore();c.setTransform(dpr,0,0,dpr,0,0);TATTR=true}
 function drawAttr(){if(!TATTR)return;const c=ctx;c.save();c.font='10px system-ui,sans-serif';c.textAlign='right';c.textBaseline='top';const t='© OpenStreetMap contributors',ty=document.querySelector('.top').style.display==='none'?10:Math.max(70,(($('lsb')&&!$('lsb').hidden)?$('lsb').getBoundingClientRect().bottom:60)+6);
   c.lineWidth=3;c.strokeStyle='rgba(255,255,255,.9)';c.strokeText(t,W-8,ty);c.fillStyle='#5f6368';c.fillText(t,W-8,ty);c.restore()}
-let raf=0;function req(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;ctx.setTransform(dpr,0,0,dpr,0,0);const a0=active;if((typeof BUS!=='undefined'&&BUS||typeof TPATH!=='undefined'&&TPATH)&&!route)active='-1';try{draw(ctx,W,H,view,{theme:'day',labels:1,sel,route,closed:route?SV.closed:null,pin:typeof PIN!=='undefined'?PIN:null,places:PLACES,psel:PSEL,eats:EATS,walk:WALK,noswr:!SWRON,noboat:!BOATS})}finally{active=a0}drawTiles();drawBus();drawTP();drawCP();drawCof();drawHos();drawBikes();drawFol();drawAttr()})}
+let raf=0;function req(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;ctx.setTransform(dpr,0,0,dpr,0,0);const a0=active;if((typeof BUS!=='undefined'&&BUS||typeof TPATH!=='undefined'&&TPATH)&&!route)active='-1';try{draw(ctx,W,H,view,{theme:'day',labels:1,sel,route,closed:route?SV.closed:null,pin:typeof PIN!=='undefined'?PIN:null,places:PLACES,psel:PSEL,eats:EATS,walk:WALK,noswr:!SWRON,noboat:!BOATS})}finally{active=a0}drawTiles();drawBus();drawTP();drawCP();drawThe();drawCof();drawHos();drawBikes();drawFol();drawAttr()})}
 function size(){dpr=Math.min(devicePixelRatio||1,3);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;req()}
 const home=()=>({x:-4,y:-2,s:Math.min(W/62,H/95)});
 addEventListener('resize',size);size();view=home();req();
@@ -362,6 +362,7 @@ function pick(px,py){let best=null,bd=22,pl=null;for(const id in S){{const vis=S
   const pb=pickBike(px,py,bd);if(pb){showBike(pb);return}
   {const pf=pickFol(px,py,bd);if(pf){showFol(pf);return}}
   const ph=pickHos(px,py,pl||best?Math.min(bd,16):bd);if(ph){showHos(ph);return}
+  {const pt=pickThe(px,py,pl||best?Math.min(bd,16):bd);if(pt){showThe(pt);return}}
   const pp=pickCP(px,py,pl||best?Math.min(bd,14):bd);if(pp){showCP(pp);return}
   const pc=pickCof(px,py,pl||best?Math.min(bd,14):bd);if(pc){showCof(pc);return}
   if(pl)showPlace(pl,false);else if(best)select(best,false);else if(BUS)busCard()}
@@ -392,6 +393,11 @@ q.addEventListener('input',()=>{const t=norm(q.value);sug.replaceChildren();if(!
     let ps=CPS.filter(c=>!/ride/.test(t)||c.pr);if(rest.length){const m=ps.filter(c=>rest.every(w=>norm(c.n+' '+c.ch+' '+c.op).includes(w)));if(m.length)ps=m;else{const st=Object.values(S).find(x=>x.l&&norm(x.n).startsWith(rest.join(' ')));if(st){ps=ps.map(c=>[c,hav(st.la,st.lo,c.la,c.lo)]).sort((a,b)=>a[1]-b[1]).slice(0,8).map(x=>x[0])}}}
     for(const [c,d] of ps.map(c=>[c,hav(mla,mlo,c.la,c.lo)]).sort((a,b)=>rest.length?0:a[1]-b[1]).slice(0,8)){const b=el('button');b.append(el('span',{},'🅿️ '+c.n),el('span',{className:'zn'},(c.cap?c.cap+' spaces · ':'')+(d<1000?Math.round(d/10)*10+' m':(d/1000).toFixed(1)+' km')));b.onclick=()=>{q.value=c.n;closeUI();q.blur();setLine(null);if(!CPON)setCP(true);showCP(c)};sug.append(b)}
     if(!CPS.length)sug.append(el('button',{disabled:true},'Loading car parks… try again in a moment'))}}
+  {const tq=/^(theatres?|theaters?|shows?|musicals?|plays?)\b/.test(t),[mla,mlo]=unproj(view.x,view.y),tw=t.replace(/^(theatres?|theaters?|shows?|musicals?|plays?)\s*(near|in|at)?\s*/,'').trim();
+   const tst=tq&&tw?Object.values(S).find(x=>x.l&&x.l.length&&norm(x.n).startsWith(tw)):null;
+   let ts=tst?THE.map(x=>[x,hav(tst.la,tst.lo,x.la,x.lo)]).sort((a,b)=>a[1]-b[1]).slice(0,8).map(x=>x[0]):tq?(tw?THE.filter(x=>norm(x.n+' '+x.a).includes(tw)):THE):(t.length>=3?THE.filter(x=>norm(x.n).includes(t)):[]);
+   for(const [h,d] of ts.map(x=>[x,hav(mla,mlo,x.la,x.lo)]).sort((a,b)=>tst?0:a[1]-b[1]).slice(0,tq?8:4)){const b=el('button');b.append(el('span',{},'🎭 '+h.n),el('span',{className:'zn'},d<1000?Math.round(d/10)*10+' m':(d/1000).toFixed(1)+' km'));b.onclick=()=>{q.value=h.n;closeUI();q.blur();setLine(null);if(!THEON)setThe(true);showThe(h)};sug.append(b)}
+   if(tq&&!THE.length)sug.append(el('button',{disabled:true},'Loading theatres… try again in a moment'))}
   {const hq=/^(hospital|hospitals|aande|a ?and ?e|a ?e|ae|emergency|accident)\b/.test(t),[mla,mlo]=unproj(view.x,view.y);
    let hs=hq?HOS.filter(h=>/^(aande|a ?and ?e|a ?e|ae|emergency|accident)\b/.test(t)?h.t==='a':true):(t.length>=3?HOS.filter(h=>norm(h.n).includes(t)):[]);
    hs=hs.map(h=>[h,hav(mla,mlo,h.la,h.lo)]).sort((a,b)=>hq?a[1]-b[1]:(b[0].t==='a')-(a[0].t==='a')||a[1]-b[1]).slice(0,hq?8:4);
@@ -1310,10 +1316,11 @@ function lev(a,b){if(a===b)return 0;const m=a.length,n=b.length;if(!m||!n)return
 const vnorm=t=>norm(t).replace(/\b(the|station|stn|underground|tube|railway|rail)\b/g,' ').replace(/\s+/g,' ').trim();
 let VCAND=null,VSIG='';
 const cpName=n=>n.replace(/\s*\(.*?\)/g,'').trim(),hasCP=n=>/\b(car ?park|parking|park and ride|park & ride)\b/i.test(n);
-function vcands(){const sig=[ATTR.length,HOS.length,COF.length,CPS.length,BK.list.length,FOL.length].join('.');if(VCAND&&sig===VSIG)return VCAND;VSIG=sig;const L=[];
+function vcands(){const sig=[ATTR.length,HOS.length,COF.length,CPS.length,BK.list.length,FOL.length,THE.length].join('.');if(VCAND&&sig===VSIG)return VCAND;VSIG=sig;const L=[];
   for(const k in S){if(S[k].l&&S[k].l.length)L.push({k:vnorm(S[k].n),get:()=>S[k],w:1.02})}
   for(const a of ATTR)L.push({k:vnorm(a.n.replace(/\s*\(.*?\)/g,'')),get:()=>ep(a),w:1});
   for(const h of HOS)L.push({k:vnorm(h.n),get:()=>ep(h,'🏥 '+h.n),w:1});
+  for(const t of THE){const g=()=>ep(t,'🎭 '+t.n);L.push({k:vnorm(t.n),get:g,w:1});if(!/theat/i.test(t.n))L.push({k:vnorm(t.n+' theatre'),get:g,w:1})}
   for(const c of COF){const nm=cbrand(c)+(c.n?' '+c.n:'');L.push({k:vnorm(nm.replace('Caffè','caffe')),get:()=>ep(c,'☕ '+nm),w:.98})}
   for(const c of CPS){if(!c.n)continue;const n=cpName(c.n),g=()=>ep(c,'🅿️ '+c.n);L.push({k:vnorm(n),get:g,w:1});
     if(!hasCP(n))L.push({k:vnorm(n+' car park'),get:g,w:1});else{const bare=vnorm(n.replace(/\b(car ?park|parking)\b/ig,''));if(bare.length>3)L.push({k:bare,get:g,w:.95})}}
@@ -1335,11 +1342,11 @@ async function vresolve(t,ref){t=t.trim();if(!t)return null;const n=norm(t);
   // "the nearest car park", "a car park near Woking", "bike dock at Waterloo"
   const kind=w=>/costa express/.test(w)?['cof',COF.filter(c=>c.b==='x')]:/costa/.test(w)?['cof',COF.filter(c=>c.b==='c')]:/nero/.test(w)?['cof',COF.filter(c=>c.b==='n')]:/coffee|cafe/.test(w)?['cof',COF]
     :/a ?(and|n) ?e\b|aande|emergency|accident/.test(w)?['hos',HOS.filter(h=>h.t==='a')]:/hospital/.test(w)?['hos',HOS.filter(h=>h.t!=='p')]
-    :/car ?park|parking|park and ride|somewhere to park|place to park/.test(w)?['cp',CPS]:/bike|cycle|dock|santander|boris/.test(w)?['bk',BK.list]
+    :/theat|musical|\bshow\b|\bplay\b/.test(w)?['th',THE]:/car ?park|parking|park and ride|somewhere to park|place to park/.test(w)?['cp',CPS]:/bike|cycle|dock|santander|boris/.test(w)?['bk',BK.list]
     :/restaurant|somewhere to eat|place to eat|food/.test(w)?['at',ATTR.filter(a=>a.k==='r'&&!/^(bar|pub)/i.test(a.c))]:/\b(bar|pub|drink)/.test(w)?['at',ATTR.filter(a=>a.k==='r'&&/^(bar|pub)/i.test(a.c))]
     :/attraction|museum|gallery|sight/.test(w)?['at',ATTR.filter(a=>a.k!=='r')]:/pier|boat/.test(w)?['st',Object.values(S).filter(s=>s.z==='pier'&&s.l.length)]:/station|tube|train/.test(w)?['st',null]:null;
-  const lab=(t,o)=>t==='cp'?ep(o,'🅿️ '+o.n):t==='hos'?ep(o,'🏥 '+o.n):t==='cof'?ep(o,'☕ '+cbrand(o)+(o.n?' '+o.n:'')):t==='bk'?ep(o,'🚲 '+o.n):t==='at'?ep(o):o;
-  const nm=n.match(/^(?:the |a |an |any )?(?:nearest|closest|local)\s+(.+?)(?:\s+(?:to|near|at|by|around|in)\s+(.+))?$/)||n.match(/^(?:the |a |an |any )?((?:costa express|costa|caffe nero|nero|coffee shop|cafe|car ?park|parking|bike dock|santander bike|bike|hospital|a and e|restaurant|pub|bar))\s+(?:near|at|by|around|in|next to|close to)\s+(.+)$/);
+  const lab=(t,o)=>t==='th'?ep(o,'🎭 '+o.n):t==='cp'?ep(o,'🅿️ '+o.n):t==='hos'?ep(o,'🏥 '+o.n):t==='cof'?ep(o,'☕ '+cbrand(o)+(o.n?' '+o.n:'')):t==='bk'?ep(o,'🚲 '+o.n):t==='at'?ep(o):o;
+  const nm=n.match(/^(?:the |a |an |any )?(?:nearest|closest|local)\s+(.+?)(?:\s+(?:to|near|at|by|around|in)\s+(.+))?$/)||n.match(/^(?:the |a |an |any )?((?:costa express|costa|caffe nero|nero|coffee shop|cafe|theatre|theater|car ?park|parking|bike dock|santander bike|bike|hospital|a and e|restaurant|pub|bar))\s+(?:near|at|by|around|in|next to|close to)\s+(.+)$/);
   if(nm){if(/bike|cycle|dock|santander/.test(nm[1])&&!BK.list.length)await loadBikes(true);const kd=kind(nm[1]);if(kd){let r0=ref;
       if(nm[2]){const z=await vresolve(nm[2],null);if(!z)return null;r0=z.e}if(!r0){try{r0=await myLoc()}catch(e){return null}}
       if(kd[0]==='st'&&!kd[1]){const x=nearestTo(r0.la,r0.lo,1)[0];return x?{e:x.s,s:1}:null}
@@ -1381,7 +1388,8 @@ function vopts(raw){let t=norm(raw).replace(/[?!,]/g,' ').replace(/\s+/g,' ').tr
 const VPRE=/^(?:(?:ok|okay|hey|hi|please|so|right|um|erm|can you|could you|would you|tell me|show me|give me|find me|find|i want to know|i'?d like to know|do you know)\s+)*(?:how (?:do|can|would|should|could) (?:i|we) (?:get|go|travel|drive|walk)|how (?:to|best to) (?:get|go|travel)|how long (?:does|will|would|is) (?:it|the journey)(?: take)?(?: me)?(?: to (?:get|go|travel))?|how long to (?:get|go)|how far is it|what(?:s| is)? (?:the )?(?:quickest|fastest|best|easiest|shortest|simplest|quickest way and|most direct)? ?(?:way|route|journey|path|option|directions)(?: (?:to get|to go|to travel|there))?|(?:the )?(?:quickest|fastest|best|easiest|shortest|simplest) (?:way|route|journey)(?: (?:to get|to go))?|a (?:route|journey|way)|(?:a )?directions|take me|get me|bring me|(?:i|we) (?:want|need|would like|wanna|have) to (?:go|get|travel|be)|(?:i|we) (?:want|need) (?:a )?(?:route|directions)|(?:im|i am|we are|were) (?:going|heading|travelling|traveling)|navigate(?: me)?|plan (?:a |my )?(?:journey|route|trip)|route|journey|travel|head|go|get)\s*/;
 function vsplit(t){t=norm(t).replace(/[?!,]/g,' ').replace(/\s+/g,' ').trim();for(let i=0;i<3;i++){const n=t.replace(VPRE,'').trim();if(n===t)break;t=n}
   t=t.replace(/\s+(?:please|now|then|from here)$/,'').replace(/^(?:there|over)\s+/,'').trim();if(/^(?:to |too |2 )?(?:get|go)\s+(?:to|too|2)\s/.test(t))t=t.replace(/^(?:to |too |2 )?(?:get|go)\s+/,'');
-  let m=t.match(/^(?:.+?\s+)?(?:to|too|2)\s+(.+?)\s+from\s+(.+)$/);if(m)return {a:m[2],b:m[1]};
+  let m=t.match(/^(?:to\s+)?((?:the\s+|a\s+)?(?:nearest|closest)\s.+?)\s+from\s+(.+)$/);if(m)return {a:m[2],b:m[1]};
+  m=t.match(/^(?:.+?\s+)?(?:to|too|2)\s+(.+?)\s+from\s+(.+)$/);if(m&&!/\b(nearest|closest)\b/.test(m[1]))return {a:m[2],b:m[1]};
   m=t.match(/^(?:from\s+)?(.+?)\s+(?:to|too|2|into|towards)\s+(.+)$/);if(m&&!/^(to|too|2)\s/.test(t))return {a:m[1].replace(/^from\s+/,''),b:m[2]};
   m=t.match(/^(?:to|too|2)\s+(.+?)(?:\s+from\s+(.+))?$/);if(m)return {a:m[2]||null,b:m[1]};
   m=t.match(/^from\s+(.+)$/);if(m)return {a:m[1],b:null};m=t.match(/^(.+?)\s+from\s+(.+)$/);if(m)return {a:m[2],b:m[1]};return {a:null,b:t}}
@@ -1566,6 +1574,35 @@ function showCP(p){$('cbus').replaceChildren();BNT++;sel=null;PSEL=null;BSEL=nul
   busesFor(p);if(view.s<13)fly({x:p.x,y:p.y,s:15});req()}
 function setCP(on){CPON=on;try{localStorage.setItem('cp',on?'1':'0')}catch(e){}$('ptog').textContent='🅿️ Car parks: '+(on?'On':'Off');$('ptog').classList.toggle('on',on);if(!on)KSEL=null;req()}
 $('ptog').onclick=()=>{setCP(!CPON);if(CPON)toast('Car parks show as blue P signs. Big ones and Park & Ride show from further out.')};setCP(CPON);
+// Theatres (OpenStreetMap): West End, fringe and local theatres across London and the surrounding counties
+var THE=[],THEON=true,TSEL=null;try{THEON=localStorage.getItem('the')!=='0'}catch(e){}
+fetch('theatres.json').then(r=>r.json()).then(a=>{THE=a.map(([la,lo,n,a,w,g,wc,cap,wd])=>{const [x,y]=proj(la,lo);return {la,lo,n,a,w,g,wc,cap,wd,x,y,th:1}});req()}).catch(()=>{});
+const thShow=t=>view.s>=(t.w||t.wd||+t.cap>=400?7:10);
+function drawThe(){if(!THEON||route||TPATH)return;const c=ctx;c.save();c.textAlign='center';c.textBaseline='middle';
+  for(const t of THE){if(!thShow(t))continue;const x=(t.x-view.x)*view.s+W/2,y=(t.y-view.y)*view.s+H/2;if(x<-16||x>W+16||y<-16||y>H+16)continue;
+    const m=Math.max(13,Math.min(19,view.s*.9)),on=TSEL===t&&card.style.display==='block'&&$('cn').textContent.startsWith('🎭');
+    c.beginPath();c.arc(x,y,m/2,0,7);c.fillStyle='#7b1fa2';c.fill();c.lineWidth=on?3:1.5;c.strokeStyle=on?'#111':'#fff';c.stroke();
+    c.font=(m*.62)+'px system-ui,"Noto Color Emoji",sans-serif';c.fillText('🎭',x,y+1);
+    if(view.s>=16){c.font='700 11px system-ui,sans-serif';c.textAlign='left';const tx=x+m/2+4;c.lineWidth=3.5;c.strokeStyle='rgba(255,255,255,.95)';c.strokeText(t.n,tx,y);c.fillStyle='#6a1b9a';c.fillText(t.n,tx,y);c.textAlign='center'}}
+  c.restore()}
+function pickThe(px,py,bd){if(!THEON||route||TPATH)return null;let best=null;for(const t of THE){if(!thShow(t))continue;const d=Math.hypot((t.x-view.x)*view.s+W/2-px,(t.y-view.y)*view.s+H/2-py);if(d<bd){bd=d;best=t}}return best}
+function showThe(t){$('cbus').replaceChildren();BNT++;sel=null;PSEL=null;BSEL=null;CSEL=null;HSEL=null;KSEL=null;TSEL=t;$('rf').style.display='';$('rt').style.display='';lastPlace=null;card.style.display='block';pushUI();clearTimeout(DTIMER);DT++;
+  $('cfac').replaceChildren();$('cimg').style.display='none';$('cdesc').style.display='none';$('cpics').style.display='none';
+  $('cn').textContent='🎭 '+t.n;$('cm').textContent=['Theatre',t.g?t.g.replace(/_/g,' ').replace(/;/g,', '):''].filter(Boolean).join(' · ');const box=[];
+  const facts=[];if(t.cap)facts.push(t.cap+' seats');if(t.wc==='yes')facts.push('♿ Wheelchair accessible');else if(t.wc==='limited')facts.push('♿ Limited wheelchair access');if(facts.length)box.push(el('div',{className:'fac'},facts.join(' · ')));
+  if(t.a)box.push(el('div',{className:'lnote'},'📍 '+t.a));
+  const lk=el('div',{className:'lnote'});lk.append('🎟️ ');
+  if(t.w)lk.append(el('a',{href:t.w,target:'_blank',rel:'noopener',className:'wlk'},'What’s on & tickets ↗'));else lk.append(el('a',{href:'https://www.google.com/search?q='+encodeURIComponent(t.n+' theatre what\'s on'),target:'_blank',rel:'noopener',className:'wlk'},'Find what’s on ↗'));
+  lk.append(' · ',el('a',{href:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(t.n+(t.a?', '+t.a:', London')),target:'_blank',rel:'noopener',className:'wlk'},'Google Maps ↗'));box.push(lk);
+  box.push(el('div',{className:'lnote'},'🚇 Nearest stations: '+nearestTo(t.la,t.lo,3).map(x=>x.s.n+' ('+wmin(x.d)+' min walk)').join(', ')));
+  {const cp=CPS.map(c=>[c,hav(t.la,t.lo,c.la,c.lo)]).sort((a,b)=>a[1]-b[1])[0];if(cp&&cp[1]<1500){const b=el('button',{className:'atog'},'🅿️ Nearest car park: '+cp[0].n+' ('+(cp[1]<1000?Math.round(cp[1]/10)*10+' m':(cp[1]/1000).toFixed(1)+' km')+')');b.onclick=()=>{if(!CPON)setCP(true);showCP(cp[0])};box.push(b)}}
+  box.push(el('a',{href:gmNav(t),className:'drv navgo'},'▶ Drive here with Google Maps'));
+  box.push(el('div',{className:'lnote'},'Data: © OpenStreetMap contributors'));
+  $('cdep').replaceChildren(...box);$('cl').replaceChildren();
+  const e=()=>ep(t,'🎭 '+t.n);$('rf').textContent='Route from here';$('rt').textContent='Route to here';$('rf').onclick=()=>openRoute(e(),null);$('rt').onclick=()=>openRoute(null,e());
+  busesFor(t);if(view.s<13)fly({x:t.x,y:t.y,s:15});req()}
+function setThe(on){THEON=on;try{localStorage.setItem('the',on?'1':'0')}catch(e){}$('ttog').textContent='🎭 Theatres: '+(on?'On':'Off');$('ttog').classList.toggle('on',on);if(!on)TSEL=null;req()}
+$('ttog').onclick=()=>{setThe(!THEON);if(THEON)toast('Theatres show as purple 🎭 circles when you zoom in. Tap one for what’s on and how to get there.')};setThe(THEON);
 
 // Official websites for attractions and restaurants (Wikidata and OpenStreetMap)
 var WEBS={};fetch('websites.json').then(r=>r.json()).then(j=>{WEBS=j;if(PSEL&&card.style.display==='block'){const w=$('cfac').querySelector('.weblk');if(w)w.replaceWith(webLink(PSEL))}}).catch(()=>{});
@@ -1587,7 +1624,7 @@ function showList(title,rows,note){nout.replaceChildren(el('div',{className:'nhd
   if(note)nout.append(el('p',{className:'note'},note));np.style.display='block';document.querySelector('.top').style.display='none'}
 async function vref(t){t=norm(t||'').replace(/^(the|my)\s+/,'');if(!t||/^(me|here|my (current )?location|current location|where i am|i am)$/.test(t)||t==='location')return {e:await myLoc(),lab:'you'};
   if(/^(my )?destination|there$/.test(t)){if(rB)return {e:rB,lab:rB.n.replace(/^[^A-Za-z0-9]+/,'')};throw 'nodest'}const r=await vresolve(t,null);if(!r)throw 'noplace';return {e:r.e,lab:r.e.n.replace(/^[^A-Za-z0-9]+/,'')}}
-const KINDS=[[/car ?parks?|parking/,()=>CPS,o=>showCP(o),o=>(o.cap?o.cap+' spaces, ':'')+cpPriceTxt(o)],[/costa/,()=>COF.filter(c=>c.b==='c'),o=>showCof(o),o=>{const s=openNow(o);return s?s.txt:''}],[/nero/,()=>COF.filter(c=>c.b==='n'),o=>showCof(o),o=>{const s=openNow(o);return s?s.txt:''}],[/coffee|cafe/,()=>COF.filter(c=>c.b!=='x'),o=>showCof(o),o=>{const s=openNow(o);return s?s.txt:''}],
+const KINDS=[[/theat/,()=>THE,o=>showThe(o),o=>''],[/car ?parks?|parking/,()=>CPS,o=>showCP(o),o=>(o.cap?o.cap+' spaces, ':'')+cpPriceTxt(o)],[/costa/,()=>COF.filter(c=>c.b==='c'),o=>showCof(o),o=>{const s=openNow(o);return s?s.txt:''}],[/nero/,()=>COF.filter(c=>c.b==='n'),o=>showCof(o),o=>{const s=openNow(o);return s?s.txt:''}],[/coffee|cafe/,()=>COF.filter(c=>c.b!=='x'),o=>showCof(o),o=>{const s=openNow(o);return s?s.txt:''}],
   [/a ?(and|n) ?e|aande|emergency|accident/,()=>HOS.filter(h=>h.t==='a'),o=>showHos(o),o=>'A and E'],[/hospital/,()=>HOS.filter(h=>h.t!=='p'),o=>showHos(o),o=>o.t==='a'?'has A and E':''],[/station|tube/,()=>Object.values(S).filter(x=>x.l&&x.l.length),o=>select(o),o=>'']];
 async function vask(raw){const t=norm(raw).replace(/[^a-z0-9& ]/g,'').replace(/\s+/g,' ').trim();
   // where's the nearest X (from / to / near Y)
