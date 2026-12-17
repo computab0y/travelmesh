@@ -64,7 +64,7 @@ Rail Data key, which you type into the page itself; it is stored only on the pho
 
 ## Theatres
 
- holds about 320 theatres across London and the surrounding counties (OpenStreetMap `amenity=theatre`, plus arts centres named as theatres; rebuilt with build/theatre.py from Geofabrik extracts). They show as purple 🎭 circles (major ones from further out), with a card giving the address, access, a what’s-on link, nearest stations and car park, and routes. Search “theatre”, “theatres near Woking”, or a theatre’s name; voice understands theatre names and “the nearest theatre to …”. Toggle in Settings.
+`theatres.json` holds about 320 theatres across London and the surrounding counties (OpenStreetMap `amenity=theatre`, plus arts centres named as theatres; rebuilt with build/theatre.py from Geofabrik extracts). They show as purple 🎭 circles (major ones from further out), with a card giving the address, access, a what’s-on link, nearest stations and car park, and routes. Search “theatre”, “theatres near Woking”, or a theatre’s name; voice understands theatre names and “the nearest theatre to …”. Toggle in Settings.
 
 ## Android app and Line Status widget
 
