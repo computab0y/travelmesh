@@ -196,7 +196,7 @@ addEventListener('load',go);setTimeout(go,4000);s.addEventListener('click',funct
 <div class="sset"><b>Live SWR train times</b><p>Paste your Consumer key from the Rail Data Marketplace (“Live Departure Board” product). It’s kept only on this phone.</p>
 <form id="rdf" class="nrow"><input id="rdk" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your Consumer key" aria-label="Rail Data Marketplace Consumer key"><button type="submit">Save</button></form>
 <div class="row" style="margin-top:6px"><button id="rdt">Test</button><button id="rdr">Remove key</button></div><p id="rds" class="note"></p><div class="row" style="margin-top:6px"><button id="rdq">📲 Set up another phone</button></div><div id="rdqbox" hidden><p class="note">On the other phone, scan this with the camera, or open the link you send it. The key is then saved there. Treat this code and link like a password: anyone who has them can use your key.</p><p class="note"><b>If it doesn’t take:</b> the link may have opened in a different browser from the one TravelMesh is installed in (for example Samsung Internet instead of Chrome). Tap <b>Copy link</b>, send it to yourself, then on the other phone open TravelMesh → Settings → Rail Data key, paste the whole link into the key box and tap Save.</p><div id="rdqr" class="qr"></div><div class="row"><button id="rdsh">Send link</button><button id="rdcp">Copy link</button><button id="rdqx">Hide</button></div></div>
-<p class="note">Don’t have one? Register free at <a href="https://raildata.org.uk" target="_blank" rel="noopener">raildata.org.uk</a>.</p></div><p class="note" id="andl" style="text-align:center;margin:12px 0 0">📱 Android: <a href="/android-app/TravelMesh.apk">get the TravelMesh app</a> with a Line Status widget that updates on its own.</p><p class="note" id="ver" style="text-align:center;margin:14px 0 4px">TravelMesh version 88 · 19 Dec 2026</p></div>
+<p class="note">Don’t have one? Register free at <a href="https://raildata.org.uk" target="_blank" rel="noopener">raildata.org.uk</a>.</p></div><p class="note" id="andl" style="text-align:center;margin:12px 0 0">📱 Android: <a href="/android-app/TravelMesh.apk">get the TravelMesh app</a> with a Line Status widget that updates on its own.</p><p class="note" id="ver" style="text-align:center;margin:14px 0 4px">TravelMesh version 89 · 19 Dec 2026</p></div>
 <div class="modal" id="mod"><div class="mbox">
 <img id="pv" alt="Wallpaper preview">
 <div class="row"><button data-th="night" class="on">Night</button><button data-th="day">Day</button><button data-th="paper">Paper</button></div>
@@ -504,14 +504,16 @@ function rsearch(inp){const t=norm(inp.value).replace(/[^a-z0-9& ]/g,' ').replac
   C.sort((a,b)=>pre(b.k)-pre(a.k)||a.k.length-b.k.length);
   for(const c of C.slice(0,st.length>3?5:8)){row(c.lab,c.sub,c.get);n++}
   // addresses, postcodes and anything else, from OpenStreetMap
-  const more=el('button',{disabled:true},n?'Searching addresses too…':'Searching addresses…');if(t.length>=3)rs.append(more);else if(!n)rs.append(el('button',{disabled:true},'No station or place matches'));
-  if(t.length>=3)RST=setTimeout(async()=>{let res=[];const raw=inp.value.trim();
+  // addresses only on request: OpenStreetMap's free search must not be used for search-as-you-type
+  const raw0=inp.value.trim(),isPC=/^[a-z]{1,2}\d[a-z\d]?\s*\d[a-z]{2}$/i.test(raw0);const more=el('button');more.append(el('span',{},'🔎 Search addresses for “'+raw0+'”'));if(t.length>=3)rs.append(more);else if(!n)rs.append(el('button',{disabled:true},'No station or place matches'));
+  const look=async()=>{more.disabled=true;more.firstChild.textContent='Searching addresses…';let res=[];const raw=raw0;
     try{if(/^[a-z]{1,2}\d[a-z\d]?\s*\d[a-z]{2}$/i.test(raw)){const j=await (await fetch('https://api.postcodes.io/postcodes/'+encodeURIComponent(raw))).json();if(j.result)res=[{n:j.result.postcode,sub:[j.result.admin_ward,j.result.admin_district].filter(Boolean).join(', '),la:j.result.latitude,lo:j.result.longitude}]}
       if(!res.length){const j=await (await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=gb&limit=5&viewbox=-1.1,51.9,0.6,51.0&bounded=1&q='+encodeURIComponent(raw))).json();
         res=(j||[]).map(x=>{const parts=String(x.display_name).split(', ');return {n:parts.slice(0,2).join(', '),sub:parts.slice(2,4).join(', '),la:+x.lat,lo:+x.lon}})}}catch(e){}
     if(tok!==RSQ)return;more.remove();
     for(const r of res)row('📍 '+r.n,r.sub,()=>ep({la:r.la,lo:r.lo},'📍 '+r.n));
-    if(!res.length&&!n)rs.append(el('button',{disabled:true},'No station, place or address matches'))},650);
+    if(!res.length)rs.append(el('button',{disabled:true},'No address matches'))};
+  more.onclick=look;if(t.length>=3&&(isPC||!n))RST=setTimeout(()=>{if(tok===RSQ&&isPC)look()},400);
   rs.style.display='block'}
 ['ra','rb'].forEach(id=>{const i=$(id);i.addEventListener('input',()=>rsearch(i));i.addEventListener('focus',()=>{i.select();if(i.value)rsearch(i)});
   i.addEventListener('keydown',e=>{if(e.key==='Enter'){const f=rs.querySelector('button:not([disabled])');if(f)f.click()}})});
