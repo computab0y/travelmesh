@@ -62,6 +62,10 @@ Rail Data key, which you type into the page itself; it is stored only on the pho
 - Station cards list the bus routes stopping within about 300 m; tap one for its route and live times at the nearest stop.
 
 
+## AI assistant (Gemini)
+
+The 🤖 Ask button (and voice, for questions the built-in voice engine can't handle) sends the question to `worker/ai-worker.js`, a Cloudflare Worker at `ai.travelmesh.co.uk/ask` that holds the Gemini API key as a secret, only answers travelmesh.co.uk, and limits each phone to 12 questions a minute. Gemini decides which of the app's tools to call (`plan_journey`, `nearest`, `place_details`, `line_status`, `station_busyness`, `my_places`); the tools run in the app with live TfL/rail data and the result goes back to Gemini to phrase a short answer, so times and prices always come from live data. Toggle in Settings. Model: `MODEL` variable on the Worker (default `gemini-3.1-flash-lite`).
+
 ## Busyness and offline
 
 Station cards show TfL’s live busyness (share of the station’s usual busiest) and the typical busiest times for today; routes show it for the start and end stations. Street map tiles you’ve viewed are kept (up to 4,000) so the street map works offline, and an “Offline” pill shows what still works.

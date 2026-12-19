@@ -1,0 +1,115 @@
+// TravelMesh AI assistant: a small Cloudflare Worker that passes questions to Google's Gemini API.
+//
+// Why a Worker: the Gemini API key must never be in the app, where anyone could copy it. The Worker keeps
+// the key as a secret, only answers the TravelMesh site, limits how fast each phone can ask, and adds
+// the instructions and the list of TravelMesh tools. The tools themselves (journey planner, live
+// departures, car parks, busyness...) run in the app on your phone, using live TfL and rail data,
+// so Gemini never has to guess a time or a price.
+//
+// Set up (Cloudflare dashboard → Workers & Pages → Create → Worker, paste this file):
+//   Settings → Variables and secrets → add secret GEMINI_API_KEY (from Google AI Studio).
+//   Optional text variables: MODEL (default below), ORIGINS (comma-separated, default travelmesh.co.uk),
+//   PER_MIN (questions per phone per minute, default 12).
+//   Settings → Domains & routes → add custom domain ai.travelmesh.co.uk.
+
+const DEFAULT_MODEL = 'gemini-3.1-flash-lite';
+const MAX_BODY = 48 * 1024;
+const MAX_TURNS = 24;
+
+const SYSTEM = `You are the assistant inside TravelMesh, a London and Surrey travel app.
+Answer questions about getting around London and the surrounding counties: journeys, next trains and buses,
+when to leave, line status, how busy stations are, car parks (prices, spaces, payment codes), theatres,
+restaurants, attractions, hospitals and A&E, Costa and Caffè Nero, Santander bike docks, home and work.
+
+Rules:
+- Use the tools for anything live or specific: times, routes, prices, distances, status, busyness, opening.
+  Never state a time, platform, price, distance or status that did not come from a tool result.
+- Break multi-part requests into steps and call several tools in turn, e.g. find a restaurant near a theatre,
+  then plan the journey there, then plan the journey home after the show.
+- For a journey, call plan_journey: the app also shows the route on the map. Use "me" for the user's current
+  location and "home"/"work" for their saved places. Pass depart_at as HH:MM (24h) and a date when given.
+- If something the user names is ambiguous or not found, ask one short question.
+- Reply in British English, warm and brief: 1 to 3 short sentences, or a very short list. The map and route panel
+  show the detail, so give the key facts (leave time, first train or bus, arrival, any problem).
+- Use minutes and hours, 24-hour times, and £. Don't mention tools, JSON or that you are an AI unless asked.
+- Only travel and places topics. Politely decline anything else in one sentence.`;
+
+const TOOLS = [{ functionDeclarations: [
+  { name: 'plan_journey', description: 'Plan a journey and show it on the map. Returns duration, legs, leave and arrival times, and alternatives.',
+    parameters: { type: 'object', properties: {
+      from: { type: 'string', description: 'Start: a station, place, address, postcode, "me", "home" or "work". Omit for the user\'s current location.' },
+      to: { type: 'string', description: 'Destination, same forms as from.' },
+      mode: { type: 'string', enum: ['any', 'with_buses', 'bus_only', 'no_buses', 'drive'], description: 'Default any (fastest public transport).' },
+      step_free: { type: 'boolean' },
+      prefer: { type: 'string', enum: ['fastest', 'fewest_stops_train', 'next_departure'], description: 'fewest_stops_train = the fast train; next_departure = just the next bus or train.' },
+      depart_at: { type: 'string', description: 'HH:MM, 24-hour. Omit to leave now.' },
+      date: { type: 'string', description: 'YYYY-MM-DD, if not today.' } },
+      required: ['to'] } },
+  { name: 'nearest', description: 'Nearest places of a kind, with distance and details (car parks include spaces and price, cafés whether open).',
+    parameters: { type: 'object', properties: {
+      kind: { type: 'string', description: 'car park, station, theatre, restaurant, bar, pub, attraction, museum, hospital, A&E, Costa, Caffè Nero, coffee, bike dock, pier' },
+      near: { type: 'string', description: 'A place, station or address. Omit for the user\'s current location.' },
+      count: { type: 'integer', description: '1 to 8, default 5' } },
+      required: ['kind'] } },
+  { name: 'place_details', description: 'Details of one named place: what it is, address, website, opening, price, nearest stations.',
+    parameters: { type: 'object', properties: { name: { type: 'string' } }, required: ['name'] } },
+  { name: 'line_status', description: 'Live status of Tube, Elizabeth line, DLR, Overground, tram, South Western Railway and Thameslink lines.',
+    parameters: { type: 'object', properties: { line: { type: 'string', description: 'One line name, or omit for all problems.' } } } },
+  { name: 'station_busyness', description: 'How busy a Tube or Elizabeth line station is now, and its usual busiest times today.',
+    parameters: { type: 'object', properties: { station: { type: 'string' } }, required: ['station'] } },
+  { name: 'my_places', description: 'Whether the user has saved home and work, and the current date and time.',
+    parameters: { type: 'object', properties: {} } },
+] }];
+
+// best-effort per-phone limit (each Worker instance keeps its own small table)
+const HITS = new Map();
+function allowed(ip, perMin) {
+  const now = Date.now(), w = (HITS.get(ip) || []).filter(t => now - t < 60000);
+  if (w.length >= perMin) { HITS.set(ip, w); return false; }
+  w.push(now); HITS.set(ip, w);
+  if (HITS.size > 5000) HITS.clear();
+  return true;
+}
+
+function cors(origin) {
+  return { 'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400', 'Vary': 'Origin' };
+}
+const json = (o, status, h) => new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json', ...h } });
+
+export default {
+  async fetch(req, env) {
+    const origin = req.headers.get('Origin') || '';
+    const okOrigins = (env.ORIGINS || 'https://travelmesh.co.uk,https://www.travelmesh.co.uk').split(',').map(s => s.trim());
+    if (!okOrigins.includes(origin)) return json({ error: 'forbidden' }, 403, {});
+    const h = cors(origin);
+    if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: h });
+    if (req.method !== 'POST' || new URL(req.url).pathname !== '/ask') return json({ error: 'not found' }, 404, h);
+    if (!env.GEMINI_API_KEY) return json({ error: 'not set up', detail: 'GEMINI_API_KEY secret is missing' }, 503, h);
+
+    const ip = req.headers.get('CF-Connecting-IP') || 'x';
+    if (!allowed(ip, +(env.PER_MIN || 12))) return json({ error: 'slow down' }, 429, h);
+
+    const raw = await req.text();
+    if (raw.length > MAX_BODY) return json({ error: 'too long' }, 413, h);
+    let body; try { body = JSON.parse(raw); } catch (e) { return json({ error: 'bad request' }, 400, h); }
+    const contents = Array.isArray(body.contents) ? body.contents.slice(-MAX_TURNS) : null;
+    if (!contents || !contents.length) return json({ error: 'bad request' }, 400, h);
+    const ctx = typeof body.context === 'string' ? body.context.slice(0, 600) : '';
+
+    const model = env.MODEL || DEFAULT_MODEL;
+    const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: SYSTEM + (ctx ? '\n\nContext from the app: ' + ctx : '') }] },
+        contents, tools: TOOLS,
+        generationConfig: { temperature: 0.2, maxOutputTokens: 600 },
+      }),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) return json({ error: 'ai error', status: r.status, detail: (j.error && j.error.message || '').slice(0, 200) }, 502, h);
+    const content = j.candidates && j.candidates[0] && j.candidates[0].content;
+    if (!content) return json({ error: 'no answer', detail: (j.promptFeedback && j.promptFeedback.blockReason) || '' }, 502, h);
+    return json({ content }, 200, h);
+  },
+};
