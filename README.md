@@ -62,6 +62,10 @@ Rail Data key, which you type into the page itself; it is stored only on the pho
 - Station cards list the bus routes stopping within about 300 m; tap one for its route and live times at the nearest stop.
 
 
+## Busyness and offline
+
+Station cards show TfL’s live busyness (share of the station’s usual busiest) and the typical busiest times for today; routes show it for the start and end stations. Street map tiles you’ve viewed are kept (up to 4,000) so the street map works offline, and an “Offline” pill shows what still works.
+
 ## Theatres
 
 `theatres.json` holds about 320 theatres across London and the surrounding counties (OpenStreetMap `amenity=theatre`, plus arts centres named as theatres; rebuilt with build/theatre.py from Geofabrik extracts). They show as purple 🎭 circles (major ones from further out), with a card giving the address, access, a what’s-on link, nearest stations and car park, and routes. Search “theatre”, “theatres near Woking”, or a theatre’s name; voice understands theatre names and “the nearest theatre to …”. Toggle in Settings.
@@ -69,6 +73,8 @@ Rail Data key, which you type into the page itself; it is stored only on the pho
 ## Android app and Line Status widget
 
 `android/` is a small native Android app. It opens travelmesh.co.uk full screen in Chrome (a Trusted Web Activity, so voice, location and your saved settings work as they do in Chrome), and adds a **Line status** Home screen widget. The widget fetches every line's status straight from TfL's open API every 15 minutes in the background (WorkManager, only when online), stores the last result so it still shows something offline, and has a refresh button. Tapping a line opens the app on that line (`#line=<tfl id>`). It needs nothing else running: not Claude, not the browser.
+
+Version 1.1 adds **background location sharing**: in the web app's share bar, “🔒 Keep going when locked” (automatic inside the app) hands the share to a native foreground service (`ShareService`), which keeps sending the same AES-GCM encrypted updates to the same ntfy.sh topic with the screen off, under an ongoing “Sharing your location” notification with a Stop button. Stopping in the web app stops it too (`travelmesh://stop`).
 
 - Download: https://travelmesh.co.uk/android-app/TravelMesh.apk
 - `/.well-known/assetlinks.json` ties the app to the site so it opens without a browser bar (`.nojekyll` lets GitHub Pages serve that folder).
