@@ -83,7 +83,20 @@ export default {
     if (!okOrigins.includes(origin)) return json({ error: 'forbidden' }, 403, {});
     const h = cors(origin);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: h });
-    if (req.method !== 'POST' || new URL(req.url).pathname !== '/ask') return json({ error: 'not found' }, 404, h);
+    const path = new URL(req.url).pathname;
+    // Location sharing relay: ntfy.sh refuses updates sent straight from web pages, so the
+    // app sends its end-to-end encrypted updates here and this forwards them. The Worker
+    // never sees a location: the body is already encrypted with a key only the viewers hold.
+    const lm = path.match(/^\/loc\/(tm[a-z0-9]{20,40})$/);
+    if (lm && req.method === 'POST') {
+      const ip = req.headers.get('CF-Connecting-IP') || 'x';
+      if (!allowed('loc:' + ip, +(env.LOC_PER_MIN || 30))) return json({ error: 'slow down' }, 429, h);
+      const sealed = (await req.text()).trim();
+      if (!/^[A-Za-z0-9_-]{24,4000}$/.test(sealed)) return json({ error: 'bad request' }, 400, h);
+      const r = await fetch('https://ntfy.sh/' + lm[1], { method: 'POST', body: sealed, headers: { 'Cache': 'yes', 'User-Agent': 'TravelMesh-relay' } });
+      return json({ ok: r.ok }, r.ok ? 200 : 502, h);
+    }
+    if (req.method !== 'POST' || path !== '/ask') return json({ error: 'not found' }, 404, h);
     if (!env.GEMINI_API_KEY) return json({ error: 'not set up', detail: 'GEMINI_API_KEY secret is missing' }, 503, h);
 
     const ip = req.headers.get('CF-Connecting-IP') || 'x';

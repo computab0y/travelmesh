@@ -30,6 +30,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 .aim{max-width:88%;padding:9px 12px;border-radius:14px;line-height:1.4;font-size:15px;white-space:pre-wrap}.aim.me{align-self:flex-end;background:#1a73e8;color:#fff;border-bottom-right-radius:4px}.aim.ai{align-self:flex-start;background:rgba(127,127,127,.14);border-bottom-left-radius:4px}.aim.busy{opacity:.7;font-style:italic}
 .aif{display:flex;gap:6px;padding:8px 12px 12px}.aif input{flex:1;min-width:0;border:1px solid var(--line);border-radius:999px;padding:10px 14px;font:inherit;background:transparent;color:inherit}.aif button{border:0;border-radius:999px;padding:0 14px;font:inherit;font-weight:700;background:#1a73e8;color:#fff}.aif button.alt{background:none;border:1px solid var(--line);color:inherit}
 .aip[hidden],#aibtn[hidden]{display:none}.tmb{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.tmb .atog{flex:1 1 auto;margin:0}details.pw summary{cursor:pointer;font-weight:600;font-size:14px;padding:4px 0}.svc.taxi{margin-top:8px}
+#mebtn{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:calc(124px + env(safe-area-inset-bottom));z-index:8;width:46px;height:46px;border:0;border-radius:50%;background:#fff;color:#1a73e8;font:700 24px system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.28)}#mebtn.on{background:#1a73e8;color:#fff}#ppl{position:fixed;left:max(10px,env(safe-area-inset-left));right:110px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:8;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;pointer-events:none}#ppl:empty{display:none}#ppl button{pointer-events:auto;flex:none;display:flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:5px 12px 5px 5px;background:#fff;color:#202124;font:600 13px system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);white-space:nowrap}#ppl i{font-style:normal;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#7c3aed;color:#fff;font-weight:800}#ppl i.me{background:#1a73e8}#ppl i.old{background:#9aa0a6}#ppl small{color:#5f6368;font-weight:500}
 #aibtn{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:calc(72px + env(safe-area-inset-bottom));z-index:8;border:0;border-radius:999px;padding:11px 15px;font:700 15px system-ui,sans-serif;background:#1a73e8;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.3)}
 </style></head><body><div id="splash" aria-hidden="true"><style>
 #splash{position:fixed;inset:0;z-index:99999;background:radial-gradient(circle at 50% 40%,#17224a 0%,#0b1020 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;transition:opacity .5s ease,visibility .5s}
@@ -187,7 +188,7 @@ addEventListener('load',go);setTimeout(go,4000);s.addEventListener('click',funct
 <div class="dock"><button id="lb">Lines</button><button id="rb2">Route</button><button id="nb">Nearest</button><button id="fit">Reset</button><button id="wp" hidden>Wallpaper</button></div>
 <div id="vov" hidden><div class="vbox"><div class="vpulse">🎤</div><div id="vtx" class="vtx">Listening…</div><div class="vhint">Say something like “how do I get to the London Eye from Woking”, “quickest way to Kings Cross by bus”, “take me home tomorrow at 8”, “step-free route to Bank”, “next bus to Kings Cross”, “when do I need to leave to get the fast train home”, “drive to Wembley”, “to Victoria Place car park”, “bike dock at Waterloo”, “where’s the nearest car park?”, “cheapest car park at my destination” or “where am I?”.</div><button id="vx">Cancel</button></div></div>
 <div id="offl" class="offl" hidden>📴 Offline · the map, planner and saved places still work; live times and buses need a connection</div>
-<button id="aibtn" hidden>🤖 Ask</button>
+<button id="aibtn" hidden>🤖 Ask</button><button id="mebtn" title="Show where I am" aria-label="Show where I am">◎</button><div id="ppl"></div>
 <div id="aip" class="aip" hidden><div class="aih"><b>🤖 Ask TravelMesh</b><button id="ainew">New</button><button id="aix">Close</button></div><div id="ail" class="ail"></div>
 <div class="aif"><input id="aiq" placeholder="Ask about any journey or place…" autocomplete="off" enterkeyhint="send"><button id="aimic" class="alt" aria-label="Speak">🎤</button><button id="aisend">Send</button></div>
 <p class="note" style="margin:0 14px 10px;font-size:12px">Answers use Google Gemini with live TfL and rail data. Your question goes to Google; your location is only sent as place names in the route it plans.</p></div>
@@ -209,7 +210,7 @@ addEventListener('load',go);setTimeout(go,4000);s.addEventListener('click',funct
 <div class="sset"><b>Live SWR train times</b><p>Paste your Consumer key from the Rail Data Marketplace (“Live Departure Board” product). It’s kept only on this phone.</p>
 <form id="rdf" class="nrow"><input id="rdk" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your Consumer key" aria-label="Rail Data Marketplace Consumer key"><button type="submit">Save</button></form>
 <div class="row" style="margin-top:6px"><button id="rdt">Test</button><button id="rdr">Remove key</button></div><p id="rds" class="note"></p><div class="row" style="margin-top:6px"><button id="rdq">📲 Set up another phone</button></div><div id="rdqbox" hidden><p class="note">On the other phone, scan this with the camera, or open the link you send it. The key is then saved there. Treat this code and link like a password: anyone who has them can use your key.</p><p class="note"><b>If it doesn’t take:</b> the link may have opened in a different browser from the one TravelMesh is installed in (for example Samsung Internet instead of Chrome). Tap <b>Copy link</b>, send it to yourself, then on the other phone open TravelMesh → Settings → Rail Data key, paste the whole link into the key box and tap Save.</p><div id="rdqr" class="qr"></div><div class="row"><button id="rdsh">Send link</button><button id="rdcp">Copy link</button><button id="rdqx">Hide</button></div></div>
-<p class="note">Don’t have one? Register free at <a href="https://raildata.org.uk" target="_blank" rel="noopener">raildata.org.uk</a>.</p></div><p class="note" id="andl" style="text-align:center;margin:12px 0 0">📱 Android: <a href="/android-app/TravelMesh.apk">get the TravelMesh app</a> with a Line Status widget that updates on its own.</p><p class="note" id="ver" style="text-align:center;margin:14px 0 4px">TravelMesh version 92 · 20 Dec 2026</p></div>
+<p class="note">Don’t have one? Register free at <a href="https://raildata.org.uk" target="_blank" rel="noopener">raildata.org.uk</a>.</p></div><p class="note" id="andl" style="text-align:center;margin:12px 0 0">📱 Android: <a href="/android-app/TravelMesh.apk">get the TravelMesh app</a> with a Line Status widget that updates on its own.</p><p class="note" id="ver" style="text-align:center;margin:14px 0 4px">TravelMesh version 93 · 20 Dec 2026</p></div>
 <div class="modal" id="mod"><div class="mbox">
 <img id="pv" alt="Wallpaper preview">
 <div class="row"><button data-th="night" class="on">Night</button><button data-th="day">Day</button><button data-th="paper">Paper</button></div>
@@ -1561,7 +1562,10 @@ const SHK='shareMe',FOK='shareFollow';const lsj=(k,d)=>{try{return JSON.parse(lo
 let ME=lsj(SHK,null),MEW=null,MELAST=null,MEPUB=0,MEHB=0,MEWL=null;
 const shLink=()=>location.origin+location.pathname.replace(/[^/]*$/,'')+'#loc='+ME.t+'.'+ME.k+(ME.n?'&n='+encodeURIComponent(ME.n):'');
 const hm2=t=>new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
-async function pub(obj,who){who=who||ME;if(!who)return;try{const body=await seal(who.k,obj);await fetch(NTFY+who.t,{method:'POST',body,headers:{'Cache':'yes'}});MEPUB=Date.now()}catch(e){}}
+let PUBERR=0;
+async function pub(obj,who){who=who||ME;if(!who)return;let body;try{body=await seal(who.k,obj)}catch(e){return}
+  for(const u of [AIURL.replace(/\/ask$/,'')+'/loc/'+who.t,NTFY+who.t]){try{const r=await fetch(u,{method:'POST',body,headers:u.startsWith(NTFY)?{'Cache':'yes'}:{'Content-Type':'text/plain'}});if(r.ok){MEPUB=Date.now();if(PUBERR){PUBERR=0;shBar()}return}}catch(e){}}
+  if(!PUBERR){PUBERR=1;shBar();toast('⚠️ Your location couldn’t be sent just now. TravelMesh will keep trying.')}}
 async function wakeOn(){try{if('wakeLock' in navigator&&document.visibilityState==='visible'&&ME)MEWL=await navigator.wakeLock.request('screen')}catch(e){}}
 const ISAND=/android/i.test(navigator.userAgent);
 try{if(/^android-app:\/\/uk\.co\.travelmesh\.app/.test(document.referrer))localStorage.setItem('inApp','1')}catch(e){}
@@ -1570,11 +1574,11 @@ function natQ(path,o){return natIntent(path+'?'+new URLSearchParams(o),'')}
 function natIntent(path,extra){return 'intent://'+path+'#Intent;scheme=travelmesh;package=uk.co.travelmesh.app;'+extra+'S.browser_fallback_url='+encodeURIComponent('https://travelmesh.co.uk/android-app/TravelMesh.apk')+';end'}
 function shNative(){if(!ME)return;location.href=natIntent('share','S.t='+ME.t+';S.k='+ME.k+';S.n='+encodeURIComponent(ME.n||'')+';l.exp='+(ME.exp||0)+';');
   ME.native=1;lss(SHK,ME);shWatch();shBar()}
-function shBar(){const on=!!ME;$('shbar').hidden=!on;$('shgo').textContent=on?'📍 Sharing your location · Stop':'📍 Share my location';if(on)$('shtx').textContent='📍 Sharing'+(ME.native?' (keeps going when locked)':' your location')+(ME.exp?' until '+hm2(ME.exp):'');
+function shBar(){setTimeout(chips,0);const on=!!ME;$('shbar').hidden=!on;$('shgo').textContent=on?'📍 Sharing your location · Stop':'📍 Share my location';if(on)$('shtx').textContent=(PUBERR?'⚠️ Can’t send your location':'📍 Sharing'+(ME.native?' (keeps going when locked)':' your location')+(ME.exp?' until '+hm2(ME.exp):'')+(MEPUB?' · sent '+(Date.now()-MEPUB<90000?'just now':Math.round((Date.now()-MEPUB)/60000)+' min ago'):''));
   const nb=$('shbg');if(nb)nb.hidden=!on||!!ME.native||!ISAND}
 function shTick(force){if(!ME)return;if(ME.exp&&Date.now()>ME.exp){shStop(true);return}const p=MELAST;if(!p)return;const now=Date.now(),moved=ME.lp?hav(ME.lp[0],ME.lp[1],p.la,p.lo):1e9;
   if(force||(moved>30&&now-MEPUB>60000)||now-MEPUB>300000){ME.lp=[p.la,p.lo];lss(SHK,ME);pub({la:+p.la.toFixed(5),lo:+p.lo.toFixed(5),acc:Math.round(p.acc),t:now,n:ME.n,exp:ME.exp||0})}}
-function shWatch(){if(!ME||MEW!=null||!navigator.geolocation)return;MEW=navigator.geolocation.watchPosition(q=>{MELAST={la:q.coords.latitude,lo:q.coords.longitude,acc:q.coords.accuracy||0};shTick(!ME.lp)},e=>{if(e.code===1){toast('Location is blocked for TravelMesh, so sharing can’t update.')}},{enableHighAccuracy:true,maximumAge:15000,timeout:30000});
+function shWatch(){if(!ME||MEW!=null||!navigator.geolocation)return;MEW=navigator.geolocation.watchPosition(q=>{MELAST={la:q.coords.latitude,lo:q.coords.longitude,acc:q.coords.accuracy||0};setMe(MELAST);shTick(!ME.lp)},e=>{if(e.code===1){toast('Location is blocked for TravelMesh, so sharing can’t update.')}},{enableHighAccuracy:true,maximumAge:15000,timeout:30000});
   clearInterval(MEHB);MEHB=setInterval(()=>shTick(false),20000);wakeOn()}
 function shStart(hours){const name=$('shnm').value.trim().slice(0,24);try{localStorage.setItem('shName',name)}catch(e){}
   let exp=0;if(hours==='eod'){const d=new Date();d.setHours(23,59,0,0);exp=+d}else if(+hours)exp=Date.now()+hours*3600e3;
@@ -1588,28 +1592,51 @@ $('shgo').onclick=()=>{if(ME){shStop();return}try{$('shnm').value=localStorage.g
 $('shx').onclick=()=>$('shov').hidden=true;document.querySelectorAll('#shov .shd button').forEach(b=>b.onclick=()=>shStart(b.dataset.h));
 $('shsend').onclick=shSend;$('shstop').onclick=()=>shStop();
 if(ME){if(ME.exp&&Date.now()>ME.exp){ME=null;lss(SHK,null)}else{shBar();shWatch()}}
+if(MELAST)setMe(MELAST);
 $('shbg').onclick=()=>shNative();
 const offl=()=>{$('offl').hidden=navigator.onLine};addEventListener('online',()=>{offl();toast('Back online. Live times are on again.')});addEventListener('offline',offl);offl();
 // --- following people who share with me ---
 let FOL=lsj(FOK,[]);const FPOS={};const FES={};
 function folSave(){lss(FOK,FOL.map(f=>({t:f.t,k:f.k,n:f.n,a:f.a})))}
-function folRender(){const w=$('shppl');w.replaceChildren();if(!FOL.length)return;w.append(el('div',{className:'lnote'},'People sharing with you'));
+function folRender(){chips();const w=$('shppl');w.replaceChildren();if(!FOL.length)return;w.append(el('div',{className:'lnote'},'People sharing with you'));
   for(const f of FOL){const p=FPOS[f.t],row=el('div',{className:'shp'}),info=p&&p.stop?'stopped sharing':p?'seen '+ago(p.t):'waiting for location…';
     const nm=el('b',{},(p&&p.n||f.n||'Someone')+' · '+info),v=el('button',{},'Show'),x=el('button',{},'Remove');v.onclick=()=>{closeUI();if(p&&!p.stop)showFol(f);else toast('No live location yet')};
     x.onclick=()=>{FOL=FOL.filter(z=>z!==f);try{FES[f.t]&&FES[f.t].close()}catch(e){}delete FES[f.t];delete FPOS[f.t];folSave();folRender();req()};row.append(nm,v,x);w.append(row)}}
 const ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?'just now':m<60?m+' min ago':Math.floor(m/60)+' h '+(m%60)+' min ago'};
 async function folMsg(f,txt){try{const o=await unseal(f.k,txt);if(o.stop){FPOS[f.t]={...(FPOS[f.t]||{}),stop:1,t:o.t,n:o.n||f.n}}else{const prev=FPOS[f.t];if(prev&&prev.t>o.t)return;const [x,y]=proj(o.la,o.lo);FPOS[f.t]={...o,x,y};
     if(f.fly){f.fly=0;fly({x,y,s:Math.max(view.s,15)});setTimeout(()=>showFol(f),600)}}if(o.n&&o.n!==f.n){f.n=o.n;folSave()}folRender();req();if(FSEL===f&&card.style.display==='block')showFol(f,true)}catch(e){}}
-async function folSub(f){try{const r=await fetch(NTFY+f.t+'/json?poll=1&since=12h');const lines=(await r.text()).trim().split('\n').filter(Boolean);for(const l of lines){const m=JSON.parse(l);if(m.event==='message'&&m.message)await folMsg(f,m.message)}}catch(e){}
-  if(!FES[f.t]){try{const es=new EventSource(NTFY+f.t+'/sse');es.onmessage=e=>{try{const m=JSON.parse(e.data);if(m.event==='message'&&m.message)folMsg(f,m.message)}catch(er){}};FES[f.t]=es}catch(e){}}}
-function folAdd(t,k,n){let f=FOL.find(z=>z.t===t);if(!f){f={t,k,n:n||'',a:Date.now()};FOL.push(f);folSave()}f.fly=1;folRender();folSub(f);toast((n||'Their')+(n?'’s':'')+' live location added. It appears on the map when it arrives.')}
+async function folSub(f){try{const r=await fetch(NTFY+f.t+'/json?poll=1&since='+(f.lid||'12h'));const lines=(await r.text()).trim().split('\n').filter(Boolean);for(const l of lines){const m=JSON.parse(l);if(m.event==='message'&&m.message){f.lid=m.id;await folMsg(f,m.message)}}}catch(e){}
+  if(!FES[f.t]){try{const es=new EventSource(NTFY+f.t+'/sse');es.onmessage=e=>{try{const m=JSON.parse(e.data);if(m.event==='message'&&m.message){f.lid=m.id;folMsg(f,m.message)}}catch(er){}};FES[f.t]=es}catch(e){}}}
+function folAdd(t,k,n){let f=FOL.find(z=>z.t===t);if(!f){f={t,k,n:n||'',a:Date.now()};FOL.push(f);folSave()}f.fly=1;folRender();folSub(f);setTimeout(()=>folSub(f),3000);toast((n||'Their')+(n?'’s':'')+' live location added. Tap their name at the bottom of the map to find them.')}
 (function(){try{const h=new URLSearchParams(location.hash.slice(1)),v=h.get('loc');if(!v)return;const [t,k]=v.split('.');if(/^tm[a-z0-9]{20,}$/.test(t)&&k){history.replaceState(null,'',location.pathname+location.search);setTimeout(()=>folAdd(t,k,h.get('n')||''),800)}}catch(e){}})();
 addEventListener('hashchange',()=>{try{const h=new URLSearchParams(location.hash.slice(1)),v=h.get('loc');if(!v)return;const [t,k]=v.split('.');history.replaceState(null,'',location.pathname+location.search);folAdd(t,k,h.get('n')||'')}catch(e){}});
-FOL.forEach(folSub);folRender();setInterval(folRender,60000);
+FOL.forEach(folSub);folRender();setInterval(()=>{folRender();if(document.visibilityState==='visible')FOL.forEach(f=>folSub(f))},60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')FOL.forEach(f=>{if(!FES[f.t]||FES[f.t].readyState===2){delete FES[f.t];folSub(f)}})});
 var FSEL=null;
-function drawFol(){const c=ctx;for(const f of FOL){const p=FPOS[f.t];if(!p||p.stop||p.la==null)continue;const x=(p.x-view.x)*view.s+W/2,y=(p.y-view.y)*view.s+H/2;if(x<-40||x>W+40||y<-40||y>H+40)continue;
-  const old=Date.now()-p.t>10*60000,col=old?'#9aa0a6':'#7c3aed',ini=((p.n||f.n||'?').trim()[0]||'?').toUpperCase();c.save();
+// --- my own position and the people bar ---
+let MYP=null,MYW=null,MYT=0;
+function setMe(q){const [x,y]=proj(q.la,q.lo);MYP={la:q.la,lo:q.lo,acc:q.acc||0,t:Date.now(),x,y};req()}
+function meWatch(fly1){if(!navigator.geolocation){toast('This phone can’t share its location with the browser.');return}
+  if(MYW==null)MYW=navigator.geolocation.watchPosition(q=>{const f=!MYP&&fly1;setMe({la:q.coords.latitude,lo:q.coords.longitude,acc:q.coords.accuracy});if(f)meFly()},e=>{toast(e.code===1?'Location is blocked for TravelMesh. Allow it in your browser or phone settings.':'Couldn’t find your location just now.')},{enableHighAccuracy:true,maximumAge:10000,timeout:30000});
+  clearTimeout(MYT);MYT=setTimeout(()=>{if(!ME&&MYW!=null){navigator.geolocation.clearWatch(MYW);MYW=null;$('mebtn').classList.remove('on')}},10*60000);$('mebtn').classList.add('on')}
+function meFly(){if(!MYP)return;fly({x:MYP.x,y:MYP.y,s:Math.max(view.s,15)});const ns=nearestTo(MYP.la,MYP.lo,1);toast('📍 You’re here'+(ns.length&&ns[0].d<3000?', '+wmin(ns[0].d)+' min walk from '+ns[0].s.n:'')+(ME?'. You’re sharing this with others.':''))}
+$('mebtn').onclick=()=>{if(MYP&&Date.now()-MYP.t<120000)meFly();else{toast('Finding you…');meWatch(true)}};
+function chips(){const w=$('ppl');if(!w)return;w.replaceChildren();
+  if(ME){const b=el('button');b.append(el('i',{className:'me'},'You'),el('span',{},'Sharing'),el('small',{},ME.exp?'until '+hm2(ME.exp):'on'));b.onclick=()=>{if(MYP)meFly();else{toast('Finding you…');meWatch(true)}};w.append(b)}
+  for(const f of FOL){const p=FPOS[f.t],nm=(p&&p.n||f.n||'Someone'),live=p&&!p.stop&&p.la!=null,old=!live||Date.now()-p.t>10*60000;const b=el('button');
+    b.append(el('i',{className:old?'old':''},(nm.trim()[0]||'?').toUpperCase()),el('span',{},nm),el('small',{},p&&p.stop?'stopped':live?ago(p.t):'waiting…'));
+    b.onclick=()=>{if(live){closeUI();fly({x:p.x,y:p.y,s:Math.max(view.s,15)});setTimeout(()=>showFol(f),450)}else if(p&&p.stop)toast(nm+' has stopped sharing. Ask them to share again, then open the new link.');else{toast('Nothing from '+nm+' in the last 12 hours. Their phone sends updates only while sharing is on'+(/iphone|ipad/i.test(navigator.userAgent)?'':'; on an iPhone TravelMesh has to stay open on screen')+'. Ask them to open TravelMesh and check it says “Sharing”.');folSub(f)}};w.append(b)}}
+setInterval(()=>{chips();if(ME)shBar()},30000);
+function edgeMark(c,x,y,col,ini){const m=26,cx=W/2,cy=H/2,dx=x-cx,dy=y-cy,k=Math.min((W/2-m)/Math.abs(dx||1e-9),(H/2-m-70)/Math.abs(dy||1e-9));if(k>=1)return;const ex=cx+dx*k,ey=cy+dy*k,a=Math.atan2(dy,dx);
+  c.save();c.translate(ex,ey);c.rotate(a);c.beginPath();c.moveTo(22,0);c.lineTo(10,-8);c.lineTo(10,8);c.closePath();c.fillStyle=col;c.fill();c.restore();
+  c.beginPath();c.arc(ex,ey,12,0,7);c.fillStyle=col;c.fill();c.lineWidth=2.5;c.strokeStyle='#fff';c.stroke();c.fillStyle='#fff';c.font='800 12px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(ini,ex,ey+.5)}
+function drawMe(){if(!MYP)return;const c=ctx,x=(MYP.x-view.x)*view.s+W/2,y=(MYP.y-view.y)*view.s+H/2;
+  if(x<-10||x>W+10||y<-10||y>H+10){edgeMark(c,x,y,'#1a73e8','•');return}
+  c.save();const ar=MYP.acc&&view.s>8?MYP.acc/111.32*view.s*1.4:0;if(ar>12){c.beginPath();c.arc(x,y,Math.min(ar,220),0,7);c.fillStyle='rgba(26,115,232,.15)';c.fill()}
+  c.beginPath();c.arc(x,y,9,0,7);c.fillStyle='#1a73e8';c.fill();c.lineWidth=3;c.strokeStyle='#fff';c.stroke();
+  const lab=ME?'You · sharing':'You';c.font='700 12px system-ui,sans-serif';c.textAlign='left';c.textBaseline='middle';c.lineWidth=4;c.strokeStyle='rgba(255,255,255,.95)';c.strokeText(lab,x+14,y);c.fillStyle='#1a73e8';c.fillText(lab,x+14,y);c.restore()}
+function drawFol(){const c=ctx;drawMe();for(const f of FOL){const p=FPOS[f.t];if(!p||p.stop||p.la==null)continue;const x=(p.x-view.x)*view.s+W/2,y=(p.y-view.y)*view.s+H/2;
+  const old=Date.now()-p.t>10*60000,col=old?'#9aa0a6':'#7c3aed',ini=((p.n||f.n||'?').trim()[0]||'?').toUpperCase();if(x<-10||x>W+10||y<-10||y>H+10){edgeMark(c,x,y,col,ini);continue}c.save();
   const ar=p.acc&&view.s>8?p.acc/111.32*view.s*1.4:0;if(ar>14){c.beginPath();c.arc(x,y,Math.min(ar,200),0,7);c.fillStyle=old?'rgba(154,160,166,.15)':'rgba(124,58,237,.14)';c.fill()}
   c.beginPath();c.arc(x,y,13,0,7);c.fillStyle=col;c.fill();c.lineWidth=3;c.strokeStyle='#fff';c.stroke();c.fillStyle='#fff';c.font='800 13px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(ini,x,y+.5);
   const lab=(p.n||f.n||'Shared location')+' · '+ago(p.t);c.font='700 12px system-ui,sans-serif';c.textAlign='left';c.lineWidth=4;c.strokeStyle='rgba(255,255,255,.95)';c.strokeText(lab,x+17,y);c.fillStyle='#202124';c.fillText(lab,x+17,y);c.restore()}}
