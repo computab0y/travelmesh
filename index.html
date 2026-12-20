@@ -1605,12 +1605,13 @@ function folRender(){chips();const w=$('shppl');w.replaceChildren();if(!FOL.leng
 const ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?'just now':m<60?m+' min ago':Math.floor(m/60)+' h '+(m%60)+' min ago'};
 async function folMsg(f,txt){try{const o=await unseal(f.k,txt);if(o.stop){FPOS[f.t]={...(FPOS[f.t]||{}),stop:1,t:o.t,n:o.n||f.n}}else{const prev=FPOS[f.t];if(prev&&prev.t>o.t)return;const [x,y]=proj(o.la,o.lo);FPOS[f.t]={...o,x,y};
     if(f.fly){f.fly=0;fly({x,y,s:Math.max(view.s,15)});setTimeout(()=>showFol(f),600)}}if(o.n&&o.n!==f.n){f.n=o.n;folSave()}folRender();req();if(FSEL===f&&card.style.display==='block')showFol(f,true)}catch(e){}}
-async function folSub(f){try{const r=await fetch(NTFY+f.t+'/json?poll=1&since='+(f.lid||'12h'));const lines=(await r.text()).trim().split('\n').filter(Boolean);for(const l of lines){const m=JSON.parse(l);if(m.event==='message'&&m.message){f.lid=m.id;await folMsg(f,m.message)}}}catch(e){}
+async function folKV(f){try{const r=await fetch(AIURL.replace(/\/ask$/,'')+'/loc/'+f.t,{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j.m&&j.at!==f.kvat){f.kvat=j.at;await folMsg(f,j.m)}}catch(e){}}
+async function folSub(f){folKV(f);try{const r=await fetch(NTFY+f.t+'/json?poll=1&since='+(f.lid||'12h'));const lines=(await r.text()).trim().split('\n').filter(Boolean);for(const l of lines){const m=JSON.parse(l);if(m.event==='message'&&m.message){f.lid=m.id;await folMsg(f,m.message)}}}catch(e){}
   if(!FES[f.t]){try{const es=new EventSource(NTFY+f.t+'/sse');es.onmessage=e=>{try{const m=JSON.parse(e.data);if(m.event==='message'&&m.message){f.lid=m.id;folMsg(f,m.message)}}catch(er){}};FES[f.t]=es}catch(e){}}}
 function folAdd(t,k,n){let f=FOL.find(z=>z.t===t);if(!f){f={t,k,n:n||'',a:Date.now()};FOL.push(f);folSave()}f.fly=1;folRender();folSub(f);setTimeout(()=>folSub(f),3000);toast((n||'Their')+(n?'’s':'')+' live location added. Tap their name at the bottom of the map to find them.')}
 (function(){try{const h=new URLSearchParams(location.hash.slice(1)),v=h.get('loc');if(!v)return;const [t,k]=v.split('.');if(/^tm[a-z0-9]{20,}$/.test(t)&&k){history.replaceState(null,'',location.pathname+location.search);setTimeout(()=>folAdd(t,k,h.get('n')||''),800)}}catch(e){}})();
 addEventListener('hashchange',()=>{try{const h=new URLSearchParams(location.hash.slice(1)),v=h.get('loc');if(!v)return;const [t,k]=v.split('.');history.replaceState(null,'',location.pathname+location.search);folAdd(t,k,h.get('n')||'')}catch(e){}});
-FOL.forEach(folSub);folRender();setInterval(()=>{folRender();if(document.visibilityState==='visible')FOL.forEach(f=>folSub(f))},60000);
+FOL.forEach(folSub);folRender();setInterval(()=>{folRender();if(document.visibilityState==='visible')FOL.forEach(f=>folSub(f))},60000);setInterval(()=>{if(document.visibilityState==='visible')FOL.forEach(f=>folKV(f))},20000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')FOL.forEach(f=>{if(!FES[f.t]||FES[f.t].readyState===2){delete FES[f.t];folSub(f)}})});
 var FSEL=null;
 // --- my own position and the people bar ---
