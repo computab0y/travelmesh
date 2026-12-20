@@ -47,7 +47,7 @@ const TOOLS = [{ functionDeclarations: [
       required: ['to'] } },
   { name: 'nearest', description: 'Nearest places of a kind, with distance and details (car parks include spaces and price, cafés whether open).',
     parameters: { type: 'object', properties: {
-      kind: { type: 'string', description: 'car park, station, theatre, restaurant, bar, pub, attraction, museum, hospital, A&E, Costa, Caffè Nero, coffee, bike dock, pier' },
+      kind: { type: 'string', description: 'car park, station, theatre, restaurant, bar, pub, attraction, museum, hospital, A&E, Costa, Caffè Nero, coffee, bike dock, pier, EV charger' },
       near: { type: 'string', description: 'A place, station or address. Omit for the user\'s current location.' },
       count: { type: 'integer', description: '1 to 8, default 5' } },
       required: ['kind'] } },

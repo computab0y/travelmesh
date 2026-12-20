@@ -84,3 +84,15 @@ Version 1.1 adds **background location sharing**: in the web app's share bar, �
 - `/.well-known/assetlinks.json` ties the app to the site so it opens without a browser bar (`.nojekyll` lets GitHub Pages serve that folder).
 - Build locally: `cd android && TM_KEYSTORE=/path/travelmesh-release.jks TM_KEYSTORE_PASSWORD=… gradle assembleRelease`. The signing key is never committed. Keep it safe: updates must be signed with the same key.
 - GitHub Actions (`.github/workflows/android.yml`) builds the APK on changes to `android/` once the `TM_KEYSTORE_B64` and `TM_KEYSTORE_PASSWORD` repository secrets are set.
+
+## Journey extras (v92)
+
+- **⚡ EV chargers**: about 1,200 public charge points from OpenStreetMap (`ev.json`), off by default under Settings. Search "ev chargers near Waterloo" or "rapid chargers", or ask by voice or AI ("nearest EV charger to Woking").
+- **📅 Planned works**: each route lists TfL's published closures for its lines (including SWR and Thameslink) over the next 8 days.
+- **💷 Delay refunds**: links to SWR and Thameslink Delay Repay (15 min) and TfL refunds (Tube and DLR 15 min, Overground and Elizabeth line 30 min). A train on the leave-by board that's 15+ min late is flagged.
+- **🚕 Taxi fallback**: late at night, or when nothing runs, a rough minicab estimate and booking links.
+- **⏰ Leave reminders, 🔔 get-off alerts, 🚨 delay alerts**: in the Android app (1.2) these run on the phone itself, with the screen locked and TravelMesh closed. On the web, reminders and get-off alerts work while the page stays open.
+
+### Android 1.2
+
+`AlertsActivity` takes `travelmesh://remind`, `travelmesh://getoff` and `travelmesh://commute` from the web app. Reminders use `AlarmManager`; get-off alerts use a short-lived location foreground service (stops at the stop or after 3 hours); watched journeys are checked by WorkManager every 15 minutes in the 90 minutes before the usual departure, using TfL's open line-status API (no Rail Data key needed), with a "Stop watching" button on each alert.

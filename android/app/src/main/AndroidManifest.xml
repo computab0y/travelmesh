@@ -82,6 +82,29 @@
             android:exported="false"
             android:foregroundServiceType="location" />
 
+        <!-- Leave reminders, get-off alerts and delay alerts, set up from the web app -->
+        <activity
+            android:name=".AlertsActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="travelmesh" android:host="remind" />
+                <data android:scheme="travelmesh" android:host="getoff" />
+                <data android:scheme="travelmesh" android:host="commute" />
+            </intent-filter>
+        </activity>
+        <receiver android:name=".RemindReceiver" android:exported="false" />
+        <receiver android:name=".CommuteStopReceiver" android:exported="false" />
+        <service
+            android:name=".GetOffService"
+            android:exported="false"
+            android:foregroundServiceType="location" />
+
         <service
             android:name=".LineListService"
             android:exported="false"
