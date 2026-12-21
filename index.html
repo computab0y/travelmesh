@@ -210,7 +210,7 @@ addEventListener('load',go);setTimeout(go,4000);s.addEventListener('click',funct
 <div class="sset"><b>Live SWR train times</b><p>Paste your Consumer key from the Rail Data Marketplace (“Live Departure Board” product). It’s kept only on this phone.</p>
 <form id="rdf" class="nrow"><input id="rdk" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your Consumer key" aria-label="Rail Data Marketplace Consumer key"><button type="submit">Save</button></form>
 <div class="row" style="margin-top:6px"><button id="rdt">Test</button><button id="rdr">Remove key</button></div><p id="rds" class="note"></p><div class="row" style="margin-top:6px"><button id="rdq">📲 Set up another phone</button></div><div id="rdqbox" hidden><p class="note">On the other phone, scan this with the camera, or open the link you send it. The key is then saved there. Treat this code and link like a password: anyone who has them can use your key.</p><p class="note"><b>If it doesn’t take:</b> the link may have opened in a different browser from the one TravelMesh is installed in (for example Samsung Internet instead of Chrome). Tap <b>Copy link</b>, send it to yourself, then on the other phone open TravelMesh → Settings → Rail Data key, paste the whole link into the key box and tap Save.</p><div id="rdqr" class="qr"></div><div class="row"><button id="rdsh">Send link</button><button id="rdcp">Copy link</button><button id="rdqx">Hide</button></div></div>
-<p class="note">Don’t have one? Register free at <a href="https://raildata.org.uk" target="_blank" rel="noopener">raildata.org.uk</a>.</p></div><p class="note" id="andl" style="text-align:center;margin:12px 0 0">📱 Android: <a href="/android-app/TravelMesh.apk">get the TravelMesh app</a> with a Line Status widget that updates on its own.</p><p class="note" id="ver" style="text-align:center;margin:14px 0 4px">TravelMesh version 95 · 21 Dec 2026</p></div>
+<p class="note">Don’t have one? Register free at <a href="https://raildata.org.uk" target="_blank" rel="noopener">raildata.org.uk</a>.</p></div><p class="note" id="andl" style="text-align:center;margin:12px 0 0">📱 Android: <a href="/android-app/TravelMesh.apk">get the TravelMesh app</a> with a Line Status widget that updates on its own.</p><p class="note" id="ver" style="text-align:center;margin:14px 0 4px">TravelMesh version 96 · 21 Dec 2026</p></div>
 <div class="modal" id="mod"><div class="mbox">
 <img id="pv" alt="Wallpaper preview">
 <div class="row"><button data-th="night" class="on">Night</button><button data-th="day">Day</button><button data-th="paper">Paper</button></div>
@@ -1691,7 +1691,8 @@ const AITOOLS={
     if(near.length)showList('📍 Nearest '+a.kind+' to '+aiName(R),near.map(([c,d])=>({n:aiName(c),sub:(d<1000?Math.round(d/10)*10+' m':(d/1000).toFixed(1)+' km')+(K[3](c)?' · '+K[3](c):''),o:c,show:()=>K[2](c)})),'Nearest first.');
     return {near:aiName(R),results:near.map(([c,d])=>({name:aiName(c),metres:Math.round(d),walk_min:wmin(d),details:K[3](c)||undefined,website:c.w||undefined}))}},
   async place_details(a){const e=await aiEp(a.name),o=e.pl&&e.pl!==true?e.pl:e,out={name:aiName(e),lat:+(+e.la).toFixed(5),lon:+(+e.lo).toFixed(5)};
-    if(o.c)out.category=o.c;if(o.a)out.address=o.a;if(o.w)out.website=o.w;if(o.g)out.genre=o.g;if(o.cap)out.capacity=o.cap;
+    if(o.c)out.category=o.c;if(o.a)out.address=o.a;{const w=o.w||WEBS[o.n]||WEBS[e.n]||WEBS[aiName(e)];if(w)out.website=w}
+    {const nm=o.n||aiName(e),q=encodeURIComponent(nm+' what\'s on'),lk=out.website||'https://www.google.com/search?q='+q;out.whats_on=(o.th?'TravelMesh has no show listings. ':'TravelMesh has no event listings. ')+'Tell the user to check '+(out.website?'the official website':'this search')+' and include this exact link in your reply: '+lk;out.whats_on_link=lk}if(o.g)out.genre=o.g;if(o.cap)out.capacity=o.cap;
     if(CPS.includes(o)){out.car_park={spaces:o.cap||undefined,price:cpPriceTxt(o),charges:o.ch||undefined,justpark:o.jp||undefined,ringgo:o.rg||undefined,operator:o.op||undefined}}
     if(COF.includes(o)){const s=openNow(o);if(s)out.open_now=s.txt}
     if(HOS.includes(o))out.hospital=o.t==='a'?'Has A&E':'Hospital';
@@ -1706,7 +1707,7 @@ const AITOOLS={
 };
 function aiCtx(){return 'Now: '+new Date().toLocaleString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Europe/London'})+' (Europe/London). Home saved: '+(hwGet('home')?'yes':'no')+'. Work saved: '+(hwGet('work')?'yes':'no')+'.'+(rA&&rB?' On screen: a route from '+aiName(rA)+' to '+aiName(rB)+'.':'')}
 function aiShow(){$('aip').hidden=false;setTimeout(()=>$('aiq').focus(),50)}
-function aiMsg(who,text){const d=el('div',{className:'aim '+who});d.textContent=text;$('ail').append(d);$('ail').scrollTop=1e9;return d}
+function aiMsg(who,text){const d=el('div',{className:'aim '+who});String(text).split(/(https?:\/\/[^\s)<>"]+[^\s)<>".,!?;:])/).forEach((t,i)=>{if(i%2){d.append(el('a',{href:t,target:'_blank',rel:'noopener',className:'wlk'},t.replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,'').slice(0,48)+' ↗'))}else if(t)d.append(t)});$('ail').append(d);$('ail').scrollTop=1e9;return d}
 async function aiAsk(q,spoken){q=String(q||'').trim();if(!q||AIBUSY)return;if(!AION){toast('The AI assistant is turned off in Settings.');return}
   aiShow();aiMsg('me',q);const wait=aiMsg('ai busy','Thinking…');AIBUSY=true;$('aisend').disabled=true;
   AIH.push({role:'user',parts:[{text:q}]});
@@ -1730,7 +1731,7 @@ function setAI(on){AION=on;try{localStorage.setItem('aiOn',on?'1':'0')}catch(e){
 $('aitog').onclick=()=>setAI(!AION);setAI(AION);$('aibtn').onclick=()=>aiShow();
 
 // ---------- stay up to date: reload when a newer version is published ----------
-const APPV=95;async function verCheck(){try{if(document.visibilityState!=='visible')return;const v=+(await (await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text());if(v>APPV){const ae=document.activeElement;if(ae&&/INPUT|TEXTAREA/.test(ae.tagName)&&ae.value)return;toast('Updating TravelMesh…');setTimeout(()=>location.reload(),800)}}catch(e){}}
+const APPV=96;async function verCheck(){try{if(document.visibilityState!=='visible')return;const v=+(await (await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text());if(v>APPV){const ae=document.activeElement;if(ae&&/INPUT|TEXTAREA/.test(ae.tagName)&&ae.value)return;toast('Updating TravelMesh…');setTimeout(()=>location.reload(),800)}}catch(e){}}
 setTimeout(verCheck,4000);setInterval(verCheck,10*60000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(verCheck,1500)});
 // ---------- Home and work ----------
 const HWK={home:'hwHome',work:'hwWork'},HWL={home:'🏠 Home',work:'💼 Work'};
