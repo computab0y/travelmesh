@@ -13,6 +13,7 @@
 //   Settings → Domains & routes → add custom domain ai.travelmesh.co.uk.
 
 const DEFAULT_MODEL = 'gemini-3.1-flash-lite';
+const DEFAULT_SEARCH_MODEL = 'gemini-3.5-flash-lite'; // web searches (Grounding with Google Search)
 const MAX_BODY = 48 * 1024;
 const MAX_TURNS = 24;
 
@@ -32,6 +33,8 @@ Rules:
 - Reply in British English, warm and brief: 1 to 3 short sentences, or a very short list. The map and route panel
   show the detail, so give the key facts (leave time, first train or bus, arrival, any problem).
 - Use minutes and hours, 24-hour times, and £. Don't mention tools, JSON or that you are an AI unless asked.
+- For what's on, show times, events or opening hours, call web_search, then answer from its result and name the source.
+  Include the venue's website link if the result gives one.
 - Only travel and places topics. Politely decline anything else in one sentence.`;
 
 const TOOLS = [{ functionDeclarations: [
@@ -57,6 +60,8 @@ const TOOLS = [{ functionDeclarations: [
     parameters: { type: 'object', properties: { line: { type: 'string', description: 'One line name, or omit for all problems.' } } } },
   { name: 'station_busyness', description: 'How busy a Tube or Elizabeth line station is now, and its usual busiest times today.',
     parameters: { type: 'object', properties: { station: { type: 'string' } }, required: ['station'] } },
+  { name: 'web_search', description: 'Search Google for current things TravelMesh does not know: what is on at a theatre, cinema or venue, show and event times, opening hours, exhibitions, ticket availability, news. Not for journeys, line status, car parks or busyness: use the other tools for those.',
+    parameters: { type: 'object', properties: { query: { type: 'string', description: 'A precise search, e.g. "Lyceum Theatre London what is on December 2026"' } }, required: ['query'] } },
   { name: 'my_places', description: 'Whether the user has saved home and work, and the current date and time.',
     parameters: { type: 'object', properties: {} } },
 ] }];
@@ -105,6 +110,30 @@ export default {
       if (old && now - old.at < 40000 && sealed.length > 120) return json({ ok: true, kept: 1 }, 200, h);
       await env.LOC.put(key, JSON.stringify({ m: sealed, at: now }), { expirationTtl: 12 * 3600 });
       return json({ ok: true }, 200, h);
+    }
+    if (req.method === 'POST' && path === '/search') {
+      // Live web answers with Grounding with Google Search, used by the app's web_search tool.
+      if (!env.GEMINI_API_KEY) return json({ error: 'not set up' }, 503, h);
+      const ip = req.headers.get('CF-Connecting-IP') || 'x';
+      if (!allowed('s:' + ip, +(env.SEARCH_PER_MIN || 6))) return json({ error: 'slow down' }, 429, h);
+      let b; try { b = JSON.parse(await req.text()); } catch (e) { return json({ error: 'bad request' }, 400, h); }
+      const q = typeof b.q === 'string' ? b.q.trim().slice(0, 300) : '';
+      if (!q) return json({ error: 'bad request' }, 400, h);
+      const sm = env.SEARCH_MODEL || DEFAULT_SEARCH_MODEL;
+      const sr = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(sm) + ':generateContent', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: 'Search the web and answer briefly and factually in British English for someone in London. Give names, dates, times and prices exactly as the sources state them. If the sources do not say, say so. ' + (typeof b.context === 'string' ? b.context.slice(0, 200) : '') }] },
+          contents: [{ role: 'user', parts: [{ text: q }] }], tools: [{ google_search: {} }],
+          generationConfig: { temperature: 0.2, maxOutputTokens: 700 },
+        }),
+      });
+      const sj = await sr.json().catch(() => ({}));
+      if (!sr.ok) return json({ error: 'search error', status: sr.status, detail: (sj.error && sj.error.message || '').slice(0, 200) }, 502, h);
+      const cand = sj.candidates && sj.candidates[0] || {}, gm = cand.groundingMetadata || {};
+      const text = ((cand.content && cand.content.parts) || []).map(p => p.text || '').join('').trim();
+      const sources = (gm.groundingChunks || []).map(c => c.web).filter(Boolean).slice(0, 6).map(w => ({ title: w.title, uri: w.uri }));
+      return json({ text, sources, widget: gm.searchEntryPoint && gm.searchEntryPoint.renderedContent || '' }, 200, h);
     }
     if (req.method !== 'POST' || path !== '/ask') return json({ error: 'not found' }, 404, h);
     if (!env.GEMINI_API_KEY) return json({ error: 'not set up', detail: 'GEMINI_API_KEY secret is missing' }, 503, h);
