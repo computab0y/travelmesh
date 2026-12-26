@@ -1,15 +1,19 @@
 // TravelMesh service worker: keeps the app working offline.
-const CACHE = 'travelmesh-v110';
+const CACHE = 'travelmesh-v111';
 // Street map tiles you have looked at are kept (up to MAXT) so the street map also works offline.
 const TILES = 'travelmesh-tiles', MAXT = 4000;
 let trimming = false;
+// TravelMesh's own street map is read in pieces; pieces you have seen are kept (up to MAXV) so it opens instantly and works offline.
+const VT = 'travelmesh-vt', MAXV = 3000;
+let vtrim = false;
+async function trimVT() { if (vtrim) return; vtrim = true; try { const c = await caches.open(VT), ks = await c.keys(); for (let i = 0; i < ks.length - MAXV; i++) await c.delete(ks[i]); } catch (e) {} vtrim = false; }
 async function trimTiles() { if (trimming) return; trimming = true; try { const c = await caches.open(TILES), ks = await c.keys(); for (let i = 0; i < ks.length - MAXT; i++) await c.delete(ks[i]); } catch (e) {} trimming = false; }
 const SHELL = ['./app/', './app/index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon.png', './board.html', './stations.json'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== TILES).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== TILES && k !== VT).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
   const req = e.request;
@@ -28,6 +32,19 @@ self.addEventListener('fetch', e => {
   // Website pages' styles and pictures: network first, so changes to the website show straight away.
   if (url.origin === location.origin && url.pathname.startsWith('/site/')) {
     e.respondWith(fetch(req).then(r => { if (r.ok) { const c = r.clone(); caches.open(CACHE).then(x => x.put(req, c)); } return r; }).catch(() => caches.match(req)));
+    return;
+  }
+  // Street map pieces: keyed by file and byte range (a file's name changes whenever its contents do).
+  const rg = req.headers.get('Range');
+  if (url.hostname === 'ai.travelmesh.co.uk' && url.pathname.startsWith('/tiles/') && rg && /^bytes=\d+-\d+$/.test(rg)) {
+    const key = url.origin + url.pathname + '?r=' + rg.slice(6);
+    e.respondWith(caches.open(VT).then(c => c.match(key).then(hit => {
+      if (hit) return new Response(hit.body, { status: 206, headers: { 'Content-Type': 'application/octet-stream', 'Content-Range': hit.headers.get('X-Content-Range'), 'ETag': hit.headers.get('ETag') || '' } });
+      return fetch(req).then(async r => {
+        if (r.status === 206) { const b = await r.clone().arrayBuffer(); c.put(key, new Response(b, { headers: { 'X-Content-Range': r.headers.get('Content-Range') || '', 'ETag': r.headers.get('ETag') || '' } })).catch(() => {}); if (Math.random() < 0.02) trimVT(); }
+        return r;
+      });
+    })));
     return;
   }
   // OpenStreetMap tiles: use the saved copy if there is one (no extra load on OpenStreetMap), else fetch and keep it.
