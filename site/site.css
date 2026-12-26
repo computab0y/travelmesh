@@ -2,7 +2,7 @@
   font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55;-webkit-text-size-adjust:100%}
 *{box-sizing:border-box}body{margin:0}img{max-width:100%;height:auto;display:block}a{color:var(--accent)}
 .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
-header.top{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.92);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line)}
+header.top{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.92);-webkit-backdrop-filter:saturate(1.4) blur(10px);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line)}
 header.top .wrap{display:flex;align-items:center;gap:18px;height:64px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;color:var(--ink);text-decoration:none;letter-spacing:-.01em}
 .brand img{width:34px;height:34px;border-radius:9px}
@@ -59,3 +59,11 @@ ol.steps li:before{content:counter(s);position:absolute;left:0;top:-2px;width:32
 .pill{display:inline-block;font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:999px;background:#ecfdf5;color:#047857}
 @media (max-width:900px){.hero .wrap,.feature,.g3,.g4,.dl{grid-template-columns:1fr}.g2{grid-template-columns:1fr}.feature.flip .text{order:0}
   .hero .wrap{padding-top:48px}.hero .phones .shot:nth-child(2){display:none}section{padding:72px 0}.band{padding:36px}nav.links a:not(.btn){display:none}}
+
+/* Browsers without container units (Safari before 16, Firefox before 110, Chrome before 105): fixed sizes instead */
+@supports not (width:1cqi){
+  .shot .scr{border-radius:34px}
+  .sb{height:30px;padding:3px 20px 0 26px;font-size:12px}
+  .sb .isl{top:8px;width:70px;height:20px;border-radius:12px}
+  .sbi{gap:4px}.sbi svg{height:10px}
+}
