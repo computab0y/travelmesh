@@ -87,7 +87,7 @@ function cors(origin) {
 const json = (o, status, h) => new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json', ...h } });
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const origin = req.headers.get('Origin') || '';
     const okOrigins = (env.ORIGINS || 'https://travelmesh.co.uk,https://www.travelmesh.co.uk').split(',').map(s => s.trim());
     if (!okOrigins.includes(origin)) return json({ error: 'forbidden' }, 403, {});
@@ -98,14 +98,31 @@ export default {
     const tm = path.match(/^\/tiles\/([a-z0-9-]+\.pmtiles)$/);
     if (tm && (req.method === 'GET' || req.method === 'HEAD')) {
       if (!env.TILES) return json({ error: 'not set up', detail: 'TILES R2 binding is missing' }, 503, h);
-      const rg = req.headers.get('Range'), obj = await env.TILES.get(tm[1], rg ? { range: req.headers } : {});
+      const rg = req.headers.get('Range');
+      // Pieces already sent once are kept in Cloudflare's cache near the phone, so they come back faster.
+      const ck = rg && req.method === 'GET' && /^bytes=\d+-\d+$/.test(rg) ? new Request('https://ai.travelmesh.co.uk/tilecache/' + tm[1] + '?r=' + rg.slice(6)) : null;
+      const base = { ...h, 'Accept-Ranges': 'bytes', 'Cache-Control': 'public, max-age=86400', 'Content-Type': 'application/octet-stream' };
+      if (ck) { const hit = await caches.default.match(ck).catch(() => null);
+        if (hit) return new Response(hit.body, { status: 206, headers: { ...base, 'ETag': hit.headers.get('ETag') || '', 'Content-Range': hit.headers.get('X-Content-Range'), 'X-Tile-Cache': 'hit' } }); }
+      const obj = await env.TILES.get(tm[1], rg ? { range: req.headers } : {});
       if (!obj) return json({ error: 'not found' }, 404, h);
-      const hd = { ...h, 'Accept-Ranges': 'bytes', 'ETag': obj.httpEtag, 'Cache-Control': 'public, max-age=86400', 'Content-Type': 'application/octet-stream' };
+      const hd = { ...base, 'ETag': obj.httpEtag };
       if (rg && obj.range) { const off = obj.range.offset || 0, len = obj.range.length != null ? obj.range.length : obj.size - off;
-        hd['Content-Range'] = 'bytes ' + off + '-' + (off + len - 1) + '/' + obj.size; hd['Content-Length'] = String(len);
-        return new Response(req.method === 'HEAD' ? null : obj.body, { status: 206, headers: hd }); }
+        hd['Content-Range'] = 'bytes ' + off + '-' + (off + len - 1) + '/' + obj.size;
+        if (req.method === 'HEAD') return new Response(null, { status: 206, headers: hd });
+        const buf = await obj.arrayBuffer();
+        if (ck && ctx) ctx.waitUntil(caches.default.put(ck, new Response(buf, { headers: { 'ETag': obj.httpEtag, 'X-Content-Range': hd['Content-Range'], 'Cache-Control': 'public, max-age=2592000' } })).catch(() => {}));
+        return new Response(buf, { status: 206, headers: hd }); }
       hd['Content-Length'] = String(obj.size);
       return new Response(req.method === 'HEAD' ? null : obj.body, { status: 200, headers: hd });
+    }
+    // One-off: copy a published map file from TravelMesh's GitHub into R2 (fixed source, safe to repeat).
+    if (path === '/admin/copy-tiles' && req.method === 'POST' && env.TILES) {
+      const nm = 'london-surrey-v2.pmtiles', r = await fetch('https://raw.githubusercontent.com/computab0y/travelmesh/tiles-upload/' + nm);
+      if (!r.ok) return json({ error: 'source ' + r.status }, 502, h);
+      const buf = await r.arrayBuffer();
+      await env.TILES.put(nm, buf, { httpMetadata: { contentType: 'application/octet-stream' } });
+      return json({ ok: true, bytes: buf.byteLength }, 200, h);
     }
     // Location sharing: the app stores each person's latest END-TO-END ENCRYPTED update here
     // (KV binding LOC). The Worker never sees a location: only people with the link hold the key.
