@@ -82,7 +82,7 @@ function allowed(ip, perMin) {
 }
 
 function cors(origin) {
-  return { 'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400', 'Vary': 'Origin' };
+  return { 'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type, Range, If-Match', 'Access-Control-Expose-Headers': 'Content-Range, Content-Length, ETag, Accept-Ranges', 'Access-Control-Max-Age': '86400', 'Vary': 'Origin' };
 }
 const json = (o, status, h) => new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json', ...h } });
 
@@ -94,6 +94,28 @@ export default {
     const h = cors(origin);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: h });
     const path = new URL(req.url).pathname;
+    // Street map: TravelMesh's own vector map file in R2 (binding TILES), read in small pieces by the app.
+    const tm = path.match(/^\/tiles\/([a-z0-9-]+\.pmtiles)$/);
+    if (tm && (req.method === 'GET' || req.method === 'HEAD')) {
+      if (!env.TILES) return json({ error: 'not set up', detail: 'TILES R2 binding is missing' }, 503, h);
+      const rg = req.headers.get('Range'), obj = await env.TILES.get(tm[1], rg ? { range: req.headers } : {});
+      if (!obj) return json({ error: 'not found' }, 404, h);
+      const hd = { ...h, 'Accept-Ranges': 'bytes', 'ETag': obj.httpEtag, 'Cache-Control': 'public, max-age=86400', 'Content-Type': 'application/octet-stream' };
+      if (rg && obj.range) { const off = obj.range.offset || 0, len = obj.range.length != null ? obj.range.length : obj.size - off;
+        hd['Content-Range'] = 'bytes ' + off + '-' + (off + len - 1) + '/' + obj.size; hd['Content-Length'] = String(len);
+        return new Response(req.method === 'HEAD' ? null : obj.body, { status: 206, headers: hd }); }
+      hd['Content-Length'] = String(obj.size);
+      return new Response(req.method === 'HEAD' ? null : obj.body, { status: 200, headers: hd });
+    }
+    // One-off: copy the published map file from TravelMesh's GitHub into R2 (fixed source and name, safe to repeat).
+    if (path === '/admin/copy-tiles' && req.method === 'POST' && env.TILES) {
+      const src = 'https://raw.githubusercontent.com/computab0y/travelmesh/tiles-upload/london-surrey.pmtiles';
+      const r = await fetch(src);
+      if (!r.ok) return json({ error: 'source ' + r.status }, 502, h);
+      const buf = await r.arrayBuffer();
+      await env.TILES.put('london-surrey.pmtiles', buf, { httpMetadata: { contentType: 'application/octet-stream' } });
+      return json({ ok: true, bytes: buf.byteLength }, 200, h);
+    }
     // Location sharing: the app stores each person's latest END-TO-END ENCRYPTED update here
     // (KV binding LOC). The Worker never sees a location: only people with the link hold the key.
     const lm = path.match(/^\/loc\/(tm[a-z0-9]{20,40})$/);
