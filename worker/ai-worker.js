@@ -107,15 +107,6 @@ export default {
       hd['Content-Length'] = String(obj.size);
       return new Response(req.method === 'HEAD' ? null : obj.body, { status: 200, headers: hd });
     }
-    // One-off: copy the published map file from TravelMesh's GitHub into R2 (fixed source and name, safe to repeat).
-    if (path === '/admin/copy-tiles' && req.method === 'POST' && env.TILES) {
-      const src = 'https://raw.githubusercontent.com/computab0y/travelmesh/tiles-upload/london-surrey.pmtiles';
-      const r = await fetch(src);
-      if (!r.ok) return json({ error: 'source ' + r.status }, 502, h);
-      const buf = await r.arrayBuffer();
-      await env.TILES.put('london-surrey.pmtiles', buf, { httpMetadata: { contentType: 'application/octet-stream' } });
-      return json({ ok: true, bytes: buf.byteLength }, 200, h);
-    }
     // Location sharing: the app stores each person's latest END-TO-END ENCRYPTED update here
     // (KV binding LOC). The Worker never sees a location: only people with the link hold the key.
     const lm = path.match(/^\/loc\/(tm[a-z0-9]{20,40})$/);
