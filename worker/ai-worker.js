@@ -33,6 +33,8 @@ Rules:
 - Reply in British English, warm and brief: 1 to 3 short sentences, or a very short list. The map and route panel
   show the detail, so give the key facts (leave time, first train or bus, arrival, any problem).
 - Use minutes and hours, 24-hour times, and £. Don't mention tools, JSON or that you are an AI unless asked.
+- To arrive by a time, use plan_journey with arrive_by. For the last train home, call last_train first, then plan_journey with arrive_by
+  about 5 minutes before it leaves, to the station it leaves from. Give each train or bus with its line, times and stations.
 - For what's on, show times, events or opening hours, call web_search, then answer from its result and name the source.
   Include the venue's website link if the result gives one.
 - Only travel and places topics. Politely decline anything else in one sentence.`;
@@ -46,6 +48,7 @@ const TOOLS = [{ functionDeclarations: [
       step_free: { type: 'boolean' },
       prefer: { type: 'string', enum: ['fastest', 'fewest_stops_train', 'next_departure'], description: 'fewest_stops_train = the fast train; next_departure = just the next bus or train.' },
       depart_at: { type: 'string', description: 'HH:MM, 24-hour. Omit to leave now.' },
+      arrive_by: { type: 'string', description: 'HH:MM, 24-hour: arrive by this time (the app finds the latest journey that does). Use instead of depart_at.' },
       date: { type: 'string', description: 'YYYY-MM-DD, if not today.' } },
       required: ['to'] } },
   { name: 'nearest', description: 'Nearest places of a kind, with distance and details (car parks include spaces and price, cafés whether open).',
@@ -60,6 +63,8 @@ const TOOLS = [{ functionDeclarations: [
     parameters: { type: 'object', properties: { line: { type: 'string', description: 'One line name, or omit for all problems.' } } } },
   { name: 'station_busyness', description: 'How busy a Tube or Elizabeth line station is now, and its usual busiest times today.',
     parameters: { type: 'object', properties: { station: { type: 'string' } }, required: ['station'] } },
+  { name: 'last_train', description: 'The last train of the evening between two places, the last fast one (fewest stops, no changes) and the very last. Use for "latest fast train home" or "last train".',
+    parameters: { type: 'object', properties: { from: { type: 'string', description: 'Station it leaves from, e.g. Waterloo' }, to: { type: 'string', description: 'Destination, or "home"' }, date: { type: 'string', description: 'YYYY-MM-DD, the evening it is for' }, fast: { type: 'boolean', description: 'Default true: the last fast train' } }, required: ['from', 'to'] } },
   { name: 'web_search', description: 'Search Google for current things TravelMesh does not know: what is on at a theatre, cinema or venue, show and event times, opening hours, exhibitions, ticket availability, news. Not for journeys, line status, car parks or busyness: use the other tools for those.',
     parameters: { type: 'object', properties: { query: { type: 'string', description: 'A precise search, e.g. "Lyceum Theatre London what is on December 2026"' } }, required: ['query'] } },
   { name: 'my_places', description: 'Whether the user has saved home and work, and the current date and time.',
