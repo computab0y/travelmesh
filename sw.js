@@ -1,5 +1,5 @@
 // TravelMesh service worker: keeps the app working offline.
-const CACHE = 'travelmesh-v109';
+const CACHE = 'travelmesh-v110';
 // Street map tiles you have looked at are kept (up to MAXT) so the street map also works offline.
 const TILES = 'travelmesh-tiles', MAXT = 4000;
 let trimming = false;
