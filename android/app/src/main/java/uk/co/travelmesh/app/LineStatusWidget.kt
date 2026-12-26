@@ -103,7 +103,7 @@ class LineStatusWidget : AppWidgetProvider() {
             v.setOnClickPendingIntent(R.id.refresh, PendingIntent.getBroadcast(ctx, 0, r, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
 
             // header opens the app
-            val open = Intent(Intent.ACTION_VIEW, Uri.parse("https://travelmesh.co.uk/")).setPackage(ctx.packageName)
+            val open = Intent(Intent.ACTION_VIEW, Uri.parse("https://travelmesh.co.uk/app/")).setPackage(ctx.packageName)
             v.setOnClickPendingIntent(R.id.head, PendingIntent.getActivity(ctx, 1, open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
 
             // the list, one row per line; a tap opens that line in the app

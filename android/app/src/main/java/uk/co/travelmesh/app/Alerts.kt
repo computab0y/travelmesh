@@ -57,7 +57,7 @@ object Alerts {
     }
 
     fun openApp(c: Context, req: Int): PendingIntent {
-        val i = Intent(Intent.ACTION_VIEW, Uri.parse("https://travelmesh.co.uk/")).setPackage(c.packageName)
+        val i = Intent(Intent.ACTION_VIEW, Uri.parse("https://travelmesh.co.uk/app/")).setPackage(c.packageName)
         return PendingIntent.getActivity(c, req, i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     }
 

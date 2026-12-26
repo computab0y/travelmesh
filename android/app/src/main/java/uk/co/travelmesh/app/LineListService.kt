@@ -32,7 +32,7 @@ class LineListService : RemoteViewsService() {
             v.setViewVisibility(R.id.reason, if (l.problem && l.reason.isNotEmpty()) android.view.View.VISIBLE else android.view.View.GONE)
             v.setContentDescription(R.id.row, l.name + ", " + l.status)
             // open the app on this line
-            v.setOnClickFillInIntent(R.id.row, Intent().setData(Uri.parse("https://travelmesh.co.uk/#line=" + l.id)))
+            v.setOnClickFillInIntent(R.id.row, Intent().setData(Uri.parse("https://travelmesh.co.uk/app/#line=" + l.id)))
             return v
         }
     }

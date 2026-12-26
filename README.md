@@ -96,3 +96,8 @@ Version 1.1 adds **background location sharing**: in the web app's share bar, â€
 ### Android 1.2
 
 `AlertsActivity` takes `travelmesh://remind`, `travelmesh://getoff` and `travelmesh://commute` from the web app. Reminders use `AlarmManager`; get-off alerts use a short-lived location foreground service (stops at the stop or after 3 hours); watched journeys are checked by WorkManager every 15 minutes in the 90 minutes before the usual departure, using TfL's open line-status API (no Rail Data key needed), with a "Stop watching" button on each alert.
+
+
+## Website and app addresses
+
+The website (features, downloads, privacy) is the front page at `/`. The app lives at `/app/` (its page uses `<base href="/">`, so data files stay at the site root). Old links, setup links, shared-location links and home-screen icons that open `/` are sent on to `/app/` by a small script on the front page. Android 1.3 opens `/app/`.

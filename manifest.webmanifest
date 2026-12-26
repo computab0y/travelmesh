@@ -2,8 +2,8 @@
   "name": "TravelMesh – London travel planner",
   "short_name": "TravelMesh",
   "description": "London travel map and planner: tube, rail, bus, river and bikes, with live times.",
-  "start_url": "./",
-  "scope": "./",
+  "start_url": "/app/",
+  "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#0b1020",
@@ -30,7 +30,7 @@
     {
       "name": "Plan a route",
       "short_name": "Route",
-      "url": "./?view=route",
+      "url": "/app/?view=route",
       "icons": [
         {
           "src": "icon-192.png",
@@ -41,7 +41,7 @@
     {
       "name": "Nearest stations",
       "short_name": "Nearest",
-      "url": "./?view=nearest",
+      "url": "/app/?view=nearest",
       "icons": [
         {
           "src": "icon-192.png",
@@ -52,7 +52,7 @@
     {
       "name": "Woking live departures",
       "short_name": "Woking",
-      "url": "./?station=Woking",
+      "url": "/app/?station=Woking",
       "icons": [
         {
           "src": "icon-192.png",
@@ -63,7 +63,7 @@
     {
       "name": "Settings",
       "short_name": "Settings",
-      "url": "./?view=settings",
+      "url": "/app/?view=settings",
       "icons": [
         {
           "src": "icon-192.png",

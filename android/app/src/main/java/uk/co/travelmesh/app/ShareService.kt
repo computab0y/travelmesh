@@ -164,7 +164,7 @@ class ShareService : Service(), LocationListener {
         val nm = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
         if (Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(NotificationChannel(CH, "Location sharing", NotificationManager.IMPORTANCE_LOW).apply { description = "Shown while TravelMesh is sharing your location" })
         val stopPi = PendingIntent.getService(this, 1, Intent(this, ShareService::class.java).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-        val openPi = PendingIntent.getActivity(this, 2, Intent(Intent.ACTION_VIEW, Uri.parse("https://travelmesh.co.uk/")).setPackage(packageName), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        val openPi = PendingIntent.getActivity(this, 2, Intent(Intent.ACTION_VIEW, Uri.parse("https://travelmesh.co.uk/app/")).setPackage(packageName), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val until = if (exp > 0) " until " + SimpleDateFormat("HH:mm", Locale.UK).format(Date(exp)) else ""
         val b = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, CH) else @Suppress("DEPRECATION") Notification.Builder(this)
         return b.setSmallIcon(R.drawable.ic_share_note)
