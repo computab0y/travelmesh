@@ -87,7 +87,7 @@ function cors(origin) {
 const json = (o, status, h) => new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json', ...h } });
 
 export default {
-  async fetch(req, env, ctx) {
+  async fetch(req, env, ectx) {
     const origin = req.headers.get('Origin') || '';
     const okOrigins = (env.ORIGINS || 'https://travelmesh.co.uk,https://www.travelmesh.co.uk').split(',').map(s => s.trim());
     if (!okOrigins.includes(origin)) return json({ error: 'forbidden' }, 403, {});
@@ -111,7 +111,7 @@ export default {
         hd['Content-Range'] = 'bytes ' + off + '-' + (off + len - 1) + '/' + obj.size;
         if (req.method === 'HEAD') return new Response(null, { status: 206, headers: hd });
         const buf = await obj.arrayBuffer();
-        if (ck && ctx) ctx.waitUntil(caches.default.put(ck, new Response(buf, { headers: { 'ETag': obj.httpEtag, 'X-Content-Range': hd['Content-Range'], 'Cache-Control': 'public, max-age=2592000' } })).catch(() => {}));
+        if (ck && ectx) ectx.waitUntil(caches.default.put(ck, new Response(buf, { headers: { 'ETag': obj.httpEtag, 'X-Content-Range': hd['Content-Range'], 'Cache-Control': 'public, max-age=2592000' } })).catch(() => {}));
         return new Response(buf, { status: 206, headers: hd }); }
       hd['Content-Length'] = String(obj.size);
       return new Response(req.method === 'HEAD' ? null : obj.body, { status: 200, headers: hd });
