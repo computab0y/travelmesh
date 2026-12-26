@@ -1,5 +1,5 @@
 // TravelMesh service worker: keeps the app working offline.
-const CACHE = 'travelmesh-v107';
+const CACHE = 'travelmesh-v108';
 // Street map tiles you have looked at are kept (up to MAXT) so the street map also works offline.
 const TILES = 'travelmesh-tiles', MAXT = 4000;
 let trimming = false;
@@ -23,6 +23,11 @@ self.addEventListener('fetch', e => {
     // If the app has moved to a new address, keep opening the saved copy here so it can offer to move your settings.
     e.respondWith(fetch(req, { redirect: 'manual' }).then(r => { if (r.type === 'opaqueredirect') return caches.match(page).then(h => h || fetch(req)); if (r.ok) { const c = r.clone(); caches.open(CACHE).then(x => x.put(page, c)); } return r; })
       .catch(() => caches.match(page)));
+    return;
+  }
+  // Website pages' styles and pictures: network first, so changes to the website show straight away.
+  if (url.origin === location.origin && url.pathname.startsWith('/site/')) {
+    e.respondWith(fetch(req).then(r => { if (r.ok) { const c = r.clone(); caches.open(CACHE).then(x => x.put(req, c)); } return r; }).catch(() => caches.match(req)));
     return;
   }
   // OpenStreetMap tiles: use the saved copy if there is one (no extra load on OpenStreetMap), else fetch and keep it.
