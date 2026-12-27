@@ -211,7 +211,7 @@ addEventListener('load',go);setTimeout(go,4000);s.addEventListener('click',funct
 <div class="sset"><b>Live SWR train times</b><p>Paste your Consumer key from the Rail Data Marketplace (“Live Departure Board” product). It’s kept only on this phone.</p>
 <form id="rdf" class="nrow"><input id="rdk" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your Consumer key" aria-label="Rail Data Marketplace Consumer key"><button type="submit">Save</button></form>
 <div class="row" style="margin-top:6px"><button id="rdt">Test</button><button id="rdr">Remove key</button></div><p id="rds" class="note"></p><div class="row" style="margin-top:6px"><button id="rdq">📲 Set up another phone</button></div><div id="rdqbox" hidden><p class="note">On the other phone, scan this with the camera, or open the link you send it. The key is then saved there. Treat this code and link like a password: anyone who has them can use your key.</p><p class="note"><b>If it doesn’t take:</b> the link may have opened in a different browser from the one TravelMesh is installed in (for example Samsung Internet instead of Chrome). Tap <b>Copy link</b>, send it to yourself, then on the other phone open TravelMesh → Settings → Rail Data key, paste the whole link into the key box and tap Save.</p><div id="rdqr" class="qr"></div><div class="row"><button id="rdsh">Send link</button><button id="rdcp">Copy link</button><button id="rdqx">Hide</button></div></div>
-<p class="note">Don’t have one? Register free at <a href="https://raildata.org.uk" target="_blank" rel="noopener">raildata.org.uk</a>.</p></div><p class="note" id="andl" style="text-align:center;margin:12px 0 0">📱 Android: <a href="/android-app/TravelMesh.apk">get the TravelMesh app</a> with a Line Status widget that updates on its own.</p><p class="note" style="text-align:center;margin:14px 0 0"><a href="/" target="_blank" rel="noopener">About TravelMesh</a> · <a href="/download/" target="_blank" rel="noopener">Downloads</a> · <a href="/privacy/" target="_blank" rel="noopener">Privacy</a></p><p class="note" id="ver" style="text-align:center;margin:14px 0 4px">TravelMesh version 116 · 26 Dec 2026</p></div>
+<p class="note">Don’t have one? Register free at <a href="https://raildata.org.uk" target="_blank" rel="noopener">raildata.org.uk</a>.</p></div><p class="note" id="andl" style="text-align:center;margin:12px 0 0">📱 Android: <a href="/android-app/TravelMesh.apk">get the TravelMesh app</a> with a Line Status widget that updates on its own.</p><p class="note" style="text-align:center;margin:14px 0 0"><a href="/" target="_blank" rel="noopener">About TravelMesh</a> · <a href="/download/" target="_blank" rel="noopener">Downloads</a> · <a href="/privacy/" target="_blank" rel="noopener">Privacy</a></p><p class="note" id="ver" style="text-align:center;margin:14px 0 4px">TravelMesh version 117 · 26 Dec 2026</p></div>
 <div class="modal" id="mod"><div class="mbox">
 <img id="pv" alt="Wallpaper preview">
 <div class="row"><button data-th="night" class="on">Night</button><button data-th="day">Day</button><button data-th="paper">Paper</button></div>
@@ -586,12 +586,29 @@ function walkBox(head,to,w,a,b){const box=el('div',{className:'leg walk'});box.s
   box.append(el('div',{className:'lh'},head),el('div',{className:'ln'},'🚶 Walk to '+to),nx);return box}
 const ADJ={};for(const [a,b,l,t] of D.edges.concat(D.xedges||[])){(ADJ[a]||(ADJ[a]=[])).push({to:b,l,t});(ADJ[b]||(ADJ[b]=[])).push({to:a,l,t})}
 const CHANGE=5;const lname=l=>{const n=L[l].n;return /DLR|Cable Car/.test(n)||l>=22?n:l>=15&&l<=20?n+' line (Overground)':n+' line'};
+// Thameslink (and the other trains drawn with it) splits into separate services at these junctions: going through one
+// any other way than these pairs means changing trains there.
+const TLX=(()=>{const id=n=>Object.keys(S).find(k=>S[k].n===n&&S[k].l.includes(30)),T={},add=(j,pairs)=>{const J=id(j);if(!J)return;
+  T[J]=new Set(pairs.flatMap(([a,b])=>{const A=id(a),B=id(b);return A&&B?[A+'>'+B,B+'>'+A]:[]}))};
+  add('London Bridge',[['Blackfriars','Deptford'],['Blackfriars','Norwood Junction']]);
+  add('Peckham Rye',[['Denmark Hill','Nunhead'],['London Bridge','Tulse Hill']]);
+  add('Tulse Hill',[['Herne Hill','Streatham'],['Peckham Rye','Streatham']]);
+  add('Elephant & Castle',[['Blackfriars','Loughborough Junction'],['Blackfriars','Denmark Hill']]);
+  add('Denmark Hill',[['Victoria','Peckham Rye'],['Elephant & Castle','Peckham Rye']]);
+  add('Blackfriars',[['City Thameslink','Elephant & Castle'],['City Thameslink','London Bridge']]);
+  add("King's Cross St. Pancras",[['Kentish Town','Farringdon'],['Finsbury Park','Farringdon']]);
+  add('South Croydon',[['East Croydon','Purley'],['East Croydon','Sanderstead']]);
+  add('Three Bridges',[['Gatwick Airport','Balcombe'],['Gatwick Airport','Crawley']]);
+  add('Bickley',[['Bromley South','St Mary Cray'],['Bromley South','Petts Wood']]);
+  add('Sevenoaks',[]);return T})();
 function plan(A,B,X){const dist={},prev={},done=new Set(),Q=[];
   const push=(k,d,pv)=>{if(dist[k]==null||d<dist[k]){dist[k]=d;prev[k]=pv;Q.push([d,k])}};
   for(const l of S[A].l)if(!X.off.has(l))push(A+'|'+l,0,null);
   while(Q.length){let bi=0;for(let i=1;i<Q.length;i++)if(Q[i][0]<Q[bi][0])bi=i;const [d,k]=Q.splice(bi,1)[0];if(done.has(k))continue;done.add(k);
     const [st,l]=k.split('|');if(st==B){const path=[];let c=k;while(c){path.push(c);c=prev[c]}return {t:d,path:path.reverse()}}
-    for(const e of ADJ[st]||[])if(e.l==l&&!X.closed.has(ek(st,e.to,l)))push(e.to+'|'+l,d+e.t,k);
+    const fr=k.split('|')[2],tj=l==30&&TLX[st]&&fr&&fr!=='R'?TLX[st]:null;
+    for(const e of ADJ[st]||[])if(e.l==l&&!X.closed.has(ek(st,e.to,l))&&!(tj&&!tj.has(fr+'>'+e.to)))push(e.to+'|'+l+(l==30?'|'+st:''),d+e.t,k);
+    if(tj)push(st+'|'+l+'|R',d+CHANGE,k);
     for(const l2 of S[st].l)if(l2!=l&&!X.off.has(l2))push(st+'|'+l2,d+((l2==29||l==29)?3:CHANGE),k)}
   return null}
 const ldeg=(id,l)=>(ADJ[id]||[]).filter(e=>e.l==l).length;
@@ -606,7 +623,7 @@ function termini(stops,l){const n=stops.length,end=String(stops[n-1]);if(ldeg(en
   return [...out].filter(t=>t!=='Mill Hill East')}
 const NS=[1,8,9,11,13],EW=[2,4,6,10,12,14];function bound(stops,l){const a=S[stops[0]],b=S[stops[stops.length-1]],dx=b.x-a.x,dy=b.y-a.y;return (NS.includes(l)?false:EW.includes(l)?true:Math.abs(dx)>Math.abs(dy))?(dx>0?'Eastbound':'Westbound'):(dy>0?'Southbound':'Northbound')}
 function build(A,B,X){const r=plan(A,B,X);if(!r)return null;const legs=[];
-  for(const k of r.path){const [st,l]=k.split('|');const g=legs[legs.length-1];if(g&&g.line==l){if(g.stops[g.stops.length-1]!=st)g.stops.push(+st)}else legs.push({line:+l,stops:[+st]})}
+  for(const k of r.path){const [st,l,fr]=k.split('|');const g=legs[legs.length-1];if(g&&g.line==l&&fr!=='R'){if(g.stops[g.stops.length-1]!=st)g.stops.push(+st)}else if(g&&g.line==l&&g.stops.length<2){}else legs.push({line:+l,stops:[+st]})}
   const L2=legs.filter(g=>g.stops.length>1);
   const set=new Set(),ends=new Set([String(A),String(B)]);L2.forEach(g=>{g.stops.forEach(i=>set.add(String(i)));ends.add(String(g.stops[0]))});
   return {t:r.t,legs:L2,set,ends,lines:new Set(L2.map(g=>g.line)),A,B}}
@@ -1892,7 +1909,7 @@ $('aitog').onclick=()=>setAI(!AION);setAI(AION);$('aibtn').onclick=()=>aiShow();
  $('svset').onclick=()=>{const [la,lo]=unproj(view.x,view.y),ns=nearestTo(la,lo,1),n=ns.length?ns[0].s.n:'';try{localStorage.setItem('startView',JSON.stringify({x:view.x,y:view.y,s:view.s,n}))}catch(e){}t();toast('📌 Saved. TravelMesh will open here'+(n?', near '+n:'')+'.')};
  $('svclr').onclick=()=>{try{localStorage.removeItem('startView')}catch(e){}t();toast('TravelMesh will open on the whole map.')};t()}
 // ---------- stay up to date: reload when a newer version is published ----------
-const APPV=116;async function verCheck(){try{if(document.visibilityState!=='visible')return;const v=+(await (await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text());if(v>APPV){const ae=document.activeElement;if(ae&&/INPUT|TEXTAREA/.test(ae.tagName)&&ae.value)return;toast('Updating TravelMesh…');setTimeout(()=>location.reload(),800)}}catch(e){}}
+const APPV=117;async function verCheck(){try{if(document.visibilityState!=='visible')return;const v=+(await (await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text());if(v>APPV){const ae=document.activeElement;if(ae&&/INPUT|TEXTAREA/.test(ae.tagName)&&ae.value)return;toast('Updating TravelMesh…');setTimeout(()=>location.reload(),800)}}catch(e){}}
 setTimeout(verCheck,4000);setInterval(verCheck,10*60000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(verCheck,1500)});
 // ---------- Home and work ----------
 const HWK={home:'hwHome',work:'hwWork'},HWL={home:'🏠 Home',work:'💼 Work'};
