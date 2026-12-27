@@ -17,7 +17,7 @@ if(/=/.test(h)||(q&&!/^\?(utm_|fbclid|gclid)/.test(q))||sa||tw)l.replace('/app/'
 <meta name="theme-color" content="#0b1220">
 <link rel="icon" href="/favicon.png">
 <link rel="canonical" href="https://travelmesh.co.uk/">
-<link rel="stylesheet" href="/site/site.css?v=4">
+<link rel="stylesheet" href="/site/site.css?v=5">
 </head>
 <body>
 <header class="top"><div class="wrap">
@@ -49,11 +49,14 @@ if(/=/.test(h)||(q&&!/^\?(utm_|fbclid|gclid)/.test(q))||sa||tw)l.replace('/app/'
     <p class="sub">Journeys, live times, places and alerts for the Tube, Elizabeth line, DLR, Overground, trams, South Western Railway, Thameslink and buses.</p>
     <div class="grid g3">
       <div class="card"><div class="ico">🗣️</div><h3>Natural voice search</h3><p>Ask in your own words: “how do I get to Ealing Hospital by bus”, “nearest car park to Woking station”, “when’s the next fast train home”.</p></div>
-      <div class="card"><div class="ico">🤖</div><h3>AI trip planning</h3><p>Multi-stop plans with live data, and live web answers for what’s on, show times and opening hours, with sources.</p></div>
+      <div class="card"><div class="ico">🤖</div><h3>AI trip planning</h3><p>Plan a whole evening out: when to leave to arrive on time, the way there and back, and the last fast train home. Live web answers for what’s on, show times and opening hours, with sources.</p></div>
       <div class="card"><div class="ico">📍</div><h3>Private location sharing</h3><p>Share where you are with family. Locations are encrypted on your phone, so only the people you send the link to can see them.</p></div>
       <div class="card"><div class="ico">⚡</div><h3>Fastest by arrival</h3><p>Routes are ranked by when you actually arrive, with alternatives one tap away, plus fast trains with fewest stops.</p></div>
       <div class="card"><div class="ico">⏱️</div><h3>Live departures and status</h3><p>Live times and platforms, line problems, planned works for the week ahead, and how busy stations are right now.</p></div>
       <div class="card"><div class="ico">🔔</div><h3>Alerts that work when locked</h3><p>Reminders for when to leave, a buzz before your stop, and delay alerts for your regular journeys.</p></div>
+      <div class="card"><div class="ico">🔎</div><h3>Search any street or postcode <span class="new">New</span></h3><p>All 75,000 named streets in London and Surrey, in the search box and the journey planner. Type “High Street Knaphill” or “GU21 2EP” and go.</p></div>
+      <div class="card"><div class="ico">🗺️</div><h3>Our own street map <span class="new">New</span></h3><p>A clear, fast street map of London and Surrey with street names that follow the road, buildings close up, and areas you’ve seen kept for offline use.</p></div>
+      <div class="card"><div class="ico">📌</div><h3>Opens where you want <span class="new">New</span></h3><p>Start on the view you use most, like your station or your town, and step back from any card or search with one tap.</p></div>
     </div>
   </div>
 </section>
@@ -96,6 +99,23 @@ if(/=/.test(h)||(q&&!/^\?(utm_|fbclid|gclid)/.test(q))||sa||tw)l.replace('/app/'
 </section>
 
 <section class="tint">
+  <div class="wrap feature">
+    <div class="text">
+      <p class="eyebrow">Streets and addresses <span class="new">New</span></p>
+      <h2>Find any street, not just stations.</h2>
+      <p class="sub" style="margin-bottom:12px">Every named street in London and Surrey is in the search box and the journey planner, on a street map made for TravelMesh.</p>
+      <ul>
+        <li>Type a street, a street and area (“High Street Knaphill”), or a postcode</li>
+        <li>Plan door to door: from your street to theirs, with the walk at each end</li>
+        <li>Street names that follow the road, and buildings when you zoom in</li>
+        <li>Fast to load, and streets you’ve seen work offline</li>
+      </ul>
+    </div>
+    <div style="display:flex;justify-content:center"><div class="shot"><div class="scr"><div class="sb"><span>9:41</span><i class="isl"></i><span class="sbi"><svg viewBox="0 0 18 12" width="17" height="11"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 16 12" width="15" height="11"><path d="M8 11.5 5.6 9a3.4 3.4 0 0 1 4.8 0zM3.5 7a6.4 6.4 0 0 1 9 0l1.6-1.7a8.8 8.8 0 0 0-12.2 0zM.2 3.6a11.2 11.2 0 0 1 15.6 0L16 3.4"/></svg><svg viewBox="0 0 27 13" width="25" height="12"><rect x=".5" y=".5" width="22" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="17" height="9" rx="2"/><rect x="24" y="4.5" width="2" height="4" rx="1" opacity=".4"/></svg></span></div><img src="/site/img/streets.webp?v=3" width="390" height="844" alt="TravelMesh street map around Borough and Elephant &amp; Castle, with street names along the roads" loading="lazy"></div></div></div>
+  </div>
+</section>
+
+<section>
   <div class="wrap">
     <p class="eyebrow">On the map</p>
     <h2>The places you’re actually going.</h2>
@@ -113,7 +133,7 @@ if(/=/.test(h)||(q&&!/^\?(utm_|fbclid|gclid)/.test(q))||sa||tw)l.replace('/app/'
   </div>
 </section>
 
-<section id="android">
+<section class="tint" id="android">
   <div class="wrap feature">
     <div class="text">
       <p class="eyebrow">Android app</p>
@@ -132,20 +152,20 @@ if(/=/.test(h)||(q&&!/^\?(utm_|fbclid|gclid)/.test(q))||sa||tw)l.replace('/app/'
   </div>
 </section>
 
-<section class="tint">
+<section>
   <div class="wrap">
     <p class="eyebrow">Private by design</p>
     <h2>No account. No tracking. Your data stays on your phone.</h2>
     <div class="grid g3" style="margin-top:28px">
       <div class="card"><h3>No sign-up</h3><p>Open it and go. Home, work and saved journeys are kept on your device.</p></div>
       <div class="card"><h3>Encrypted sharing</h3><p>Shared locations are encrypted before they leave your phone and expire after 12 hours.</p></div>
-      <div class="card"><h3>Works offline</h3><p>Street maps you’ve already viewed keep working without a signal.</p></div>
+      <div class="card"><h3>Works offline</h3><p>The tube map, street names search and street maps you’ve already viewed keep working without a signal.</p></div>
     </div>
     <p style="margin-top:22px"><a href="/privacy/">Read the privacy policy</a></p>
   </div>
 </section>
 
-<section>
+<section class="tint">
   <div class="wrap">
     <div class="band">
       <div><h2>Try it now. It’s free.</h2><p>Open TravelMesh in your browser, or install the Android app for alerts.</p></div>

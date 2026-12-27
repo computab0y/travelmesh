@@ -67,3 +67,5 @@ ol.steps li:before{content:counter(s);position:absolute;left:0;top:-2px;width:32
   .sb .isl{top:8px;width:70px;height:20px;border-radius:12px}
   .sbi{gap:4px}.sbi svg{height:10px}
 }
+
+.new{display:inline-block;vertical-align:middle;margin-left:6px;padding:2px 8px;border-radius:999px;background:#e8f0ff;color:#1747a6;font-size:12px;font-weight:700;letter-spacing:0}
