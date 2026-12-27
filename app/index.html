@@ -211,7 +211,7 @@ addEventListener('load',go);setTimeout(go,4000);s.addEventListener('click',funct
 <div class="sset"><b>Live SWR train times</b><p>Paste your Consumer key from the Rail Data Marketplace (“Live Departure Board” product). It’s kept only on this phone.</p>
 <form id="rdf" class="nrow"><input id="rdk" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your Consumer key" aria-label="Rail Data Marketplace Consumer key"><button type="submit">Save</button></form>
 <div class="row" style="margin-top:6px"><button id="rdt">Test</button><button id="rdr">Remove key</button></div><p id="rds" class="note"></p><div class="row" style="margin-top:6px"><button id="rdq">📲 Set up another phone</button></div><div id="rdqbox" hidden><p class="note">On the other phone, scan this with the camera, or open the link you send it. The key is then saved there. Treat this code and link like a password: anyone who has them can use your key.</p><p class="note"><b>If it doesn’t take:</b> the link may have opened in a different browser from the one TravelMesh is installed in (for example Samsung Internet instead of Chrome). Tap <b>Copy link</b>, send it to yourself, then on the other phone open TravelMesh → Settings → Rail Data key, paste the whole link into the key box and tap Save.</p><div id="rdqr" class="qr"></div><div class="row"><button id="rdsh">Send link</button><button id="rdcp">Copy link</button><button id="rdqx">Hide</button></div></div>
-<p class="note">Don’t have one? Register free at <a href="https://raildata.org.uk" target="_blank" rel="noopener">raildata.org.uk</a>.</p></div><p class="note" id="andl" style="text-align:center;margin:12px 0 0">📱 Android: <a href="/android-app/TravelMesh.apk">get the TravelMesh app</a> with a Line Status widget that updates on its own.</p><p class="note" style="text-align:center;margin:14px 0 0"><a href="/" target="_blank" rel="noopener">About TravelMesh</a> · <a href="/download/" target="_blank" rel="noopener">Downloads</a> · <a href="/privacy/" target="_blank" rel="noopener">Privacy</a></p><p class="note" id="ver" style="text-align:center;margin:14px 0 4px">TravelMesh version 113 · 26 Dec 2026</p></div>
+<p class="note">Don’t have one? Register free at <a href="https://raildata.org.uk" target="_blank" rel="noopener">raildata.org.uk</a>.</p></div><p class="note" id="andl" style="text-align:center;margin:12px 0 0">📱 Android: <a href="/android-app/TravelMesh.apk">get the TravelMesh app</a> with a Line Status widget that updates on its own.</p><p class="note" style="text-align:center;margin:14px 0 0"><a href="/" target="_blank" rel="noopener">About TravelMesh</a> · <a href="/download/" target="_blank" rel="noopener">Downloads</a> · <a href="/privacy/" target="_blank" rel="noopener">Privacy</a></p><p class="note" id="ver" style="text-align:center;margin:14px 0 4px">TravelMesh version 114 · 26 Dec 2026</p></div>
 <div class="modal" id="mod"><div class="mbox">
 <img id="pv" alt="Wallpaper preview">
 <div class="row"><button data-th="night" class="on">Night</button><button data-th="day">Day</button><button data-th="paper">Paper</button></div>
@@ -363,13 +363,43 @@ function vtDraw(c,vt,z,x,y,bv){const P=VTPX,zz=2**(z-14),L=vt.layers;
   for(const f of roads){const k=f.properties.class;if(k==='path'){if(z<15)continue;line(f);c.strokeStyle=VTC.path;c.lineWidth=w(k);c.setLineDash([3,3]);c.stroke();c.setLineDash([]);continue}
     line(f);c.strokeStyle=f.properties.tunnel?'#e2ddd5':VTC[k==='major'?'majc':k==='mid'?'midc':'minc'];c.lineWidth=w(k)+(z>=14?2.2:1.2)*(P/256);c.stroke()}
   for(const f of roads){const k=f.properties.class;if(k==='path')continue;line(f);c.strokeStyle=f.properties.tunnel?'#f4f1ec':VTC[k];c.lineWidth=w(k);c.stroke()}
-  // street names along the longest straight-ish stretch of each road
-  if(z>=15){const seen=new Set();c.font='600 '+Math.round(11*P/256)+'px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';
-    for(const f of roads){const nm=f.properties.name,k=f.properties.class;if(!nm||seen.has(nm)||(k==='minor'&&z<16))continue;let best=null;
-      for(const r of geo(f))for(let j=1;j<r.length;j++){const a=r[j-1],b=r[j],d=Math.hypot(b[0]-a[0],b[1]-a[1]);if(!best||d>best.d)best={a,b,d}}
-      if(!best)continue;const tw=c.measureText(nm).width;if(best.d<tw+16)continue;const mx=(best.a[0]+best.b[0])/2,my=(best.a[1]+best.b[1])/2;if(mx<tw/2||mx>P-tw/2||my<14||my>P-14)continue;
-      let an=Math.atan2(best.b[1]-best.a[1],best.b[0]-best.a[0]);if(an>Math.PI/2)an-=Math.PI;if(an<-Math.PI/2)an+=Math.PI;seen.add(nm);
-      c.save();c.translate(mx,my);c.rotate(an);c.lineWidth=3;c.strokeStyle='rgba(255,255,255,.95)';c.strokeText(nm,0,0);c.fillStyle=VTC.label;c.fillText(nm,0,0);c.restore()}}
+  // street names: each one follows its road (bending with it), main roads first, with no two names overlapping
+  if(z>=14){const ord={major:0,mid:1,minor:2,path:3},top=z>=15?2:1,fs=Math.round((z>=16?12:z>=15?11:10.5)*P/256),hb=[],seen=new Map();
+    c.font='600 '+fs+'px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';
+    const rl=roads.filter(f=>f.properties.name&&(ord[f.properties.class]??3)<=top).sort((a,b)=>(ord[a.properties.class]??3)-(ord[b.properties.class]??3));
+    const cw={};const wid=ch=>cw[ch]??(cw[ch]=c.measureText(ch).width);
+    // keep only the parts of each road that are inside this piece of map, so names never fall off its edge
+    const clipL=(lines,lo,hi)=>{const out=[];for(const r of lines){let cur=[];
+      for(let j=1;j<r.length;j++){let [x0,y0]=r[j-1],[x1,y1]=r[j],t0=0,t1=1;const dx=x1-x0,dy=y1-y0;let ok=true;
+        for(const [pp,qq] of [[-dx,x0-lo],[dx,hi-x0],[-dy,y0-lo],[dy,hi-y0]]){if(pp===0){if(qq<0){ok=false;break}}else{const t=qq/pp;if(pp<0){if(t>t1){ok=false;break}if(t>t0)t0=t}else{if(t<t0){ok=false;break}if(t<t1)t1=t}}}
+        if(!ok){if(cur.length>1)out.push(cur);cur=[];continue}
+        const a=[x0+dx*t0,y0+dy*t0],b=[x0+dx*t1,y0+dy*t1];
+        if(!cur.length||t0>0){if(cur.length>1)out.push(cur);cur=[a]}cur.push(b);if(t1<1){out.push(cur);cur=[]}}
+      if(cur.length>1)out.push(cur)}return out};
+    // OpenStreetMap splits a street into many short pieces: join the pieces of each street back together first
+    const grp=new Map();for(const f of rl){const nm=f.properties.name;let gg=grp.get(nm);if(!gg)grp.set(nm,gg=[]);for(const r of geo(f))if(r.length>1)gg.push(r)}
+    const join=ls=>{const out=[],used=new Array(ls.length).fill(false),key=p=>Math.round(p[0])+','+Math.round(p[1]),ends=new Map();
+      ls.forEach((r,i)=>{for(const e of [key(r[0]),key(r[r.length-1])]){let a=ends.get(e);if(!a)ends.set(e,a=[]);a.push(i)}});
+      for(let i=0;i<ls.length;i++){if(used[i])continue;used[i]=true;let ch=ls[i].slice();
+        for(let side=0;side<2;side++){for(;;){const e=key(ch[ch.length-1]),nx=(ends.get(e)||[]).find(j=>!used[j]);if(nx==null)break;used[nx]=true;let r=ls[nx];if(key(r[0])!==e)r=r.slice().reverse();ch=ch.concat(r.slice(1))}ch.reverse()}
+        out.push(ch)}return out};
+    for(const [nm,ls] of grp){const tw=[...nm].reduce((t,ch)=>t+wid(ch),0);let best=null;
+      for(const r of clipL(join(ls),fs*.7,P-fs*.7)){let st=0,len=0;
+        for(let j=1;j<=r.length;j++){let brk=j===r.length;
+          if(!brk&&j>1){const a0=Math.atan2(r[j-1][1]-r[j-2][1],r[j-1][0]-r[j-2][0]),a1=Math.atan2(r[j][1]-r[j-1][1],r[j][0]-r[j-1][0]);let d=Math.abs(a1-a0);if(d>Math.PI)d=2*Math.PI-d;if(d>0.55)brk=true}
+          if(brk){if(len>tw+8&&(!best||len>best.len))best={r:r.slice(st,j),len};st=j-1;len=0}
+          if(j<r.length)len+=Math.hypot(r[j][0]-r[j-1][0],r[j][1]-r[j-1][1])}}
+      if(!best)continue;let pts=best.r;if(pts[pts.length-1][0]<pts[0][0])pts=pts.slice().reverse();
+      // where along the road each letter goes
+      const at=d=>{for(let j=1;j<pts.length;j++){const a=pts[j-1],b=pts[j],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(d<=l||j===pts.length-1){const t=l?Math.min(1,d/l):0;return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,Math.atan2(b[1]-a[1],b[0]-a[0])]}d-=l}};
+      let d=(best.len-tw)/2;const gl=[];let ok=true;
+      for(const ch of nm){const w=wid(ch),q=at(d+w/2);d+=w;if(q[0]<fs*.6||q[0]>P-fs*.6||q[1]<fs*.6||q[1]>P-fs*.6){ok=false;break}gl.push([ch,q])}
+      if(!ok)continue;const mid=gl[gl.length>>1][1],prev=seen.get(nm);if(prev&&prev.some(m=>Math.hypot(m[0]-mid[0],m[1]-mid[1])<P*.55))continue;
+      const R=fs*.62;if(gl.some(([,q])=>hb.some(h=>Math.abs(h[0]-q[0])<R+h[2]&&Math.abs(h[1]-q[1])<R+h[2])))continue;
+      for(const [,q] of gl)hb.push([q[0],q[1],R]);(prev||seen.set(nm,[]).get(nm)).push(mid);
+      c.lineWidth=3*P/256;c.lineJoin='round';c.strokeStyle='rgba(255,255,255,.95)';
+      for(const [ch,q] of gl){c.save();c.translate(q[0],q[1]);c.rotate(q[2]);c.strokeText(ch,0,0);c.restore()}
+      c.fillStyle=VTC.label;for(const [ch,q] of gl){c.save();c.translate(q[0],q[1]);c.rotate(q[2]);c.fillText(ch,0,0);c.restore()}}}
   if(z>=12)each('place',f=>{const nm=f.properties.name,k=f.properties.class;if(!nm||(k==='neighbourhood'||k==='quarter')&&z<15)return;const p=geo(f)[0][0];if(p[0]<30||p[0]>P-30||p[1]<12||p[1]>P-12)return;
     c.font=(k==='suburb'||k==='town'?'700 ':'600 ')+Math.round((k==='town'?14:12)*P/256)+'px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineWidth=3.5;c.strokeStyle='rgba(255,255,255,.95)';c.strokeText(nm,p[0],p[1]);c.fillStyle=VTC.place;c.fillText(nm,p[0],p[1])});
 }
@@ -1847,7 +1877,7 @@ $('aitog').onclick=()=>setAI(!AION);setAI(AION);$('aibtn').onclick=()=>aiShow();
  $('svset').onclick=()=>{const [la,lo]=unproj(view.x,view.y),ns=nearestTo(la,lo,1),n=ns.length?ns[0].s.n:'';try{localStorage.setItem('startView',JSON.stringify({x:view.x,y:view.y,s:view.s,n}))}catch(e){}t();toast('📌 Saved. TravelMesh will open here'+(n?', near '+n:'')+'.')};
  $('svclr').onclick=()=>{try{localStorage.removeItem('startView')}catch(e){}t();toast('TravelMesh will open on the whole map.')};t()}
 // ---------- stay up to date: reload when a newer version is published ----------
-const APPV=113;async function verCheck(){try{if(document.visibilityState!=='visible')return;const v=+(await (await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text());if(v>APPV){const ae=document.activeElement;if(ae&&/INPUT|TEXTAREA/.test(ae.tagName)&&ae.value)return;toast('Updating TravelMesh…');setTimeout(()=>location.reload(),800)}}catch(e){}}
+const APPV=114;async function verCheck(){try{if(document.visibilityState!=='visible')return;const v=+(await (await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text());if(v>APPV){const ae=document.activeElement;if(ae&&/INPUT|TEXTAREA/.test(ae.tagName)&&ae.value)return;toast('Updating TravelMesh…');setTimeout(()=>location.reload(),800)}}catch(e){}}
 setTimeout(verCheck,4000);setInterval(verCheck,10*60000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(verCheck,1500)});
 // ---------- Home and work ----------
 const HWK={home:'hwHome',work:'hwWork'},HWL={home:'🏠 Home',work:'💼 Work'};
