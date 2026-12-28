@@ -17,12 +17,12 @@ if(/=/.test(h)||(q&&!/^\?(utm_|fbclid|gclid)/.test(q))||sa||tw)l.replace('/app/'
 <meta name="theme-color" content="#0b1220">
 <link rel="icon" href="/favicon.png">
 <link rel="canonical" href="https://travelmesh.co.uk/">
-<link rel="stylesheet" href="/site/site.css?v=5">
+<link rel="stylesheet" href="/site/site.css?v=6">
 </head>
 <body>
 <header class="top"><div class="wrap">
   <a class="brand" href="/"><img src="/icon-192.png" alt="">TravelMesh</a>
-  <nav class="links"><a href="#features">Features</a><a href="#ai">AI assistant</a><a href="#android">Android app</a><a href="/download/">Download</a><a class="btn pri" href="/app/">Open the app</a></nav>
+  <nav class="links"><a href="#status">Line status</a><a href="#features">Features</a><a href="#ai">AI assistant</a><a href="#android">Android app</a><a href="/download/">Download</a><a class="btn pri" href="/app/">Open the app</a></nav>
 </div></header>
 
 <div class="hero">
@@ -42,11 +42,33 @@ if(/=/.test(h)||(q&&!/^\?(utm_|fbclid|gclid)/.test(q))||sa||tw)l.replace('/app/'
   </div>
 </div>
 
+<section class="tint" id="status">
+  <div class="wrap feature">
+    <div>
+      <p class="eyebrow">Live now</p>
+      <h2>Line status, at a glance.</h2>
+      <p class="sub" style="margin-bottom:12px">The same live line status as the TravelMesh widget on an Android Home screen, straight from TfL and National Rail. Lines with problems come first, with the reason.</p>
+      <ul>
+        <li>Tube, Elizabeth line, DLR, Overground and trams</li>
+        <li>South Western Railway, Thameslink, Southern and Southeastern</li>
+        <li>Refreshes by itself every two minutes</li>
+        <li>On Android, add it to your Home screen: <a href="/download/">get the app</a></li>
+      </ul>
+    </div>
+    <div class="lsw" id="lsw" aria-live="polite">
+      <div class="lsh"><div><div class="lsl">Line status <span id="lsu"></span></div><div class="lsx" id="lsx">Loading</div></div>
+        <button class="lsr" id="lsr" aria-label="Refresh line status" title="Refresh"><svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M12 4a8 8 0 1 0 7.75 10h-2.1A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35A7.96 7.96 0 0 0 12 4z"/></svg></button></div>
+      <div class="lsb" id="lsb"><p class="lse">One moment…</p></div>
+      <a class="lso" href="/app/">Open TravelMesh ›</a>
+    </div>
+  </div>
+</section>
+
 <section id="features">
   <div class="wrap">
     <p class="eyebrow">Why TravelMesh</p>
     <h2>Everything for getting around, on one map.</h2>
-    <p class="sub">Journeys, live times, places and alerts for the Tube, Elizabeth line, DLR, Overground, trams, South Western Railway, Thameslink and buses.</p>
+    <p class="sub">Journeys, live times, places and alerts for the Tube, Elizabeth line, DLR, Overground, trams, South Western Railway, Thameslink, Southern, Southeastern and buses.</p>
     <div class="grid g3">
       <div class="card"><div class="ico">🗣️</div><h3>Natural voice search</h3><p>Ask in your own words: “how do I get to Ealing Hospital by bus”, “nearest car park to Woking station”, “when’s the next fast train home”.</p></div>
       <div class="card"><div class="ico">🤖</div><h3>AI trip planning</h3><p>Plan a whole evening out: when to leave to arrive on time, the way there and back, and the last fast train home. Live web answers for what’s on, show times and opening hours, with sources.</p></div>
@@ -179,5 +201,23 @@ if(/=/.test(h)||(q&&!/^\?(utm_|fbclid|gclid)/.test(q))||sa||tw)l.replace('/app/'
   <div>© 2026 TravelMesh · Live data from TfL, National Rail and OpenStreetMap contributors. TravelMesh is independent and not affiliated with Transport for London or National Rail.</div>
   <div><a href="/download/">Download</a> · <a href="/privacy/">Privacy</a> · <a href="/app/">Open the app</a></div>
 </div></footer>
+<script>
+// Live line status, the same as the Android widget: straight from TfL's open data, no account or key.
+(function(){var API='https://api.tfl.gov.uk/Line/',FEEDS=['Mode/tube,elizabeth-line,dlr,overground,tram/Status','south-western-railway,thameslink,southern,southeastern/Status'];
+var COL={bakerloo:'#B36305',central:'#E32017',circle:'#FFD300',district:'#00782A',dlr:'#00A4A7',elizabeth:'#6950A1','hammersmith-city':'#F3A9BB',jubilee:'#A0A5A9',metropolitan:'#9B0056',northern:'#000000',piccadilly:'#003688',victoria:'#0098D4','waterloo-city':'#95CDBA',tram:'#84B817',liberty:'#5D6061',lioness:'#FAA61A',mildmay:'#437EC1',suffragette:'#59C274',weaver:'#823A62',windrush:'#ED1B00','south-western-railway':'#24398C',thameslink:'#E9438D',southern:'#4E9A2A',southeastern:'#2F4B8F'};
+var NAME={'south-western-railway':'South Western Railway','hammersmith-city':'Hammersmith & City','waterloo-city':'Waterloo & City',elizabeth:'Elizabeth line',dlr:'DLR',tram:'Trams'};
+var rank=function(v){return v<10?v:v===10?30:20},busy=false,last=0;
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function hm(d){return d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}
+function load(){if(busy)return;busy=true;document.getElementById('lsu').textContent='· updating…';
+ Promise.all(FEEDS.map(function(f){return fetch(API+f).then(function(r){if(!r.ok)throw r.status;return r.json()})})).then(function(a){
+  var seen={},rows=[];a.forEach(function(arr){arr.forEach(function(l){if(!l.id||seen[l.id])return;seen[l.id]=1;var w=null;(l.lineStatuses||[]).forEach(function(s){if(!w||rank(s.statusSeverity)<rank(w.statusSeverity))w=s});
+   var sev=w?w.statusSeverity:10;rows.push({id:l.id,n:NAME[l.id]||l.name,st:w?w.statusSeverityDescription:'Good Service',why:w&&w.reason?w.reason.replace(/^[A-Za-z&' .-]{2,40}:\s+/,'').replace(/\s+/g,' ').trim():'',bad:sev!==10&&sev!==18&&sev!==19,r:rank(sev)})})});
+  rows.sort(function(x,y){return (y.bad-x.bad)||(x.r-y.r)||x.n.localeCompare(y.n)});var bad=rows.filter(function(x){return x.bad}).length;
+  document.getElementById('lsx').textContent=bad?bad+' problem'+(bad===1?'':'s'):'Good service';
+  var b=document.getElementById('lsb');b.textContent='';rows.forEach(function(x){var r=el('div','lsrw'+(x.bad?' bad':''));var bar=el('i');bar.style.background=COL[x.id]||'#7A8A8C';var t=el('div','lst');var h=el('div','lsn');h.append(el('b','',x.n),el('span','',x.st));t.append(h);if(x.bad&&x.why){var m=x.why.match(/https?:\/\/\S+/),txt=x.why.replace(/https?:\/\/\S+/g,'').replace(/\s+/g,' ').trim(),pp=el('p','',txt);if(m){var a=el('a','lsk',txt?' Details ›':'Details on National Rail ›');a.href=m[0].replace(/[).,]+$/,'');a.target='_blank';a.rel='noopener';pp.append(a)}t.append(pp)}r.append(bar,t);b.append(r)});
+  last=Date.now();document.getElementById('lsu').textContent='· '+hm(new Date())}).catch(function(){document.getElementById('lsu').textContent=last?'· from '+hm(new Date(last))+' · offline':'';if(!last){document.getElementById('lsx').textContent='No status';document.getElementById('lsb').innerHTML='<p class="lse">Can’t reach TfL right now.</p>'}}).then(function(){busy=false})}
+ document.getElementById('lsr').onclick=load;load();setInterval(function(){if(!document.hidden)load()},120000);document.addEventListener('visibilitychange',function(){if(!document.hidden&&Date.now()-last>120000)load()})})();
+</script>
 </body>
 </html>

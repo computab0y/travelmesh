@@ -69,3 +69,15 @@ ol.steps li:before{content:counter(s);position:absolute;left:0;top:-2px;width:32
 }
 
 .new{display:inline-block;vertical-align:middle;margin-left:6px;padding:2px 8px;border-radius:999px;background:#e8f0ff;color:#1747a6;font-size:12px;font-weight:700;letter-spacing:0}
+
+/* live line status, styled like the Android widget */
+.lsw{background:#B5EBEF;color:#06343B;border-radius:28px;padding:16px 0 10px;box-shadow:0 18px 40px rgba(6,52,59,.18);max-width:420px;width:100%;justify-self:center;display:flex;flex-direction:column}
+.lsh{display:flex;align-items:center;justify-content:space-between;padding:0 10px 8px 22px}.lsl{font-size:14px;color:#39696F}.lsl span{font-size:12px}.lsx{font-size:26px;font-weight:800;line-height:1.2}
+.lsr{border:0;background:transparent;color:#0A5A66;width:44px;height:44px;border-radius:50%;cursor:pointer;display:grid;place-items:center}.lsr:hover{background:rgba(6,52,59,.08)}
+.lsb{max-height:430px;overflow:auto;padding:0 14px}.lse{color:#39696F;margin:14px 8px}
+.lsrw{display:flex;gap:10px;padding:8px 6px;border-top:1px solid rgba(6,52,59,.1)}.lsrw:first-child{border-top:0}.lsrw i{flex:0 0 6px;border-radius:3px;min-height:22px}
+.lst{flex:1;min-width:0}.lsn{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.lsn b{font-size:15px}.lsn span{font-size:14px;color:#39696F;text-align:right}.lsrw.bad .lsn span{color:#06343B;font-weight:700}
+.lst p{margin:3px 0 0;font-size:13px;color:#39696F;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.lso{display:block;margin:8px 22px 4px;color:#0A5A66;font-weight:700;text-decoration:none;font-size:15px}
+@media (max-width:860px){.lsw{max-width:none}}
+.lsk{color:#0A5A66;font-weight:700;text-decoration:none}
