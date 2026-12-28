@@ -81,3 +81,5 @@ ol.steps li:before{content:counter(s);position:absolute;left:0;top:-2px;width:32
 .lso{display:block;margin:8px 22px 4px;color:#0A5A66;font-weight:700;text-decoration:none;font-size:15px}
 @media (max-width:860px){.lsw{max-width:none}}
 .lsk{color:#0A5A66;font-weight:700;text-decoration:none}
+.lscard{grid-column:1/-1;display:grid;grid-template-columns:1fr minmax(280px,420px);gap:32px;align-items:center}@media (max-width:860px){.lscard{grid-template-columns:1fr}}
+.lscard .lsw{box-shadow:0 10px 28px rgba(6,52,59,.14)}

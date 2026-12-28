@@ -17,12 +17,12 @@ if(/=/.test(h)||(q&&!/^\?(utm_|fbclid|gclid)/.test(q))||sa||tw)l.replace('/app/'
 <meta name="theme-color" content="#0b1220">
 <link rel="icon" href="/favicon.png">
 <link rel="canonical" href="https://travelmesh.co.uk/">
-<link rel="stylesheet" href="/site/site.css?v=6">
+<link rel="stylesheet" href="/site/site.css?v=7">
 </head>
 <body>
 <header class="top"><div class="wrap">
   <a class="brand" href="/"><img src="/icon-192.png" alt="">TravelMesh</a>
-  <nav class="links"><a href="#status">Line status</a><a href="#features">Features</a><a href="#ai">AI assistant</a><a href="#android">Android app</a><a href="/download/">Download</a><a class="btn pri" href="/app/">Open the app</a></nav>
+  <nav class="links"><a href="#features">Features</a><a href="#ai">AI assistant</a><a href="#android">Android app</a><a href="/download/">Download</a><a class="btn pri" href="/app/">Open the app</a></nav>
 </div></header>
 
 <div class="hero">
@@ -42,28 +42,6 @@ if(/=/.test(h)||(q&&!/^\?(utm_|fbclid|gclid)/.test(q))||sa||tw)l.replace('/app/'
   </div>
 </div>
 
-<section class="tint" id="status">
-  <div class="wrap feature">
-    <div>
-      <p class="eyebrow">Live now</p>
-      <h2>Line status, at a glance.</h2>
-      <p class="sub" style="margin-bottom:12px">The same live line status as the TravelMesh widget on an Android Home screen, straight from TfL and National Rail. Lines with problems come first, with the reason.</p>
-      <ul>
-        <li>Tube, Elizabeth line, DLR, Overground and trams</li>
-        <li>South Western Railway, Thameslink, Southern and Southeastern</li>
-        <li>Refreshes by itself every two minutes</li>
-        <li>On Android, add it to your Home screen: <a href="/download/">get the app</a></li>
-      </ul>
-    </div>
-    <div class="lsw" id="lsw" aria-live="polite">
-      <div class="lsh"><div><div class="lsl">Line status <span id="lsu"></span></div><div class="lsx" id="lsx">Loading</div></div>
-        <button class="lsr" id="lsr" aria-label="Refresh line status" title="Refresh"><svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M12 4a8 8 0 1 0 7.75 10h-2.1A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35A7.96 7.96 0 0 0 12 4z"/></svg></button></div>
-      <div class="lsb" id="lsb"><p class="lse">One moment…</p></div>
-      <a class="lso" href="/app/">Open TravelMesh ›</a>
-    </div>
-  </div>
-</section>
-
 <section id="features">
   <div class="wrap">
     <p class="eyebrow">Why TravelMesh</p>
@@ -79,6 +57,13 @@ if(/=/.test(h)||(q&&!/^\?(utm_|fbclid|gclid)/.test(q))||sa||tw)l.replace('/app/'
       <div class="card"><div class="ico">🔎</div><h3>Search any street or postcode <span class="new">New</span></h3><p>All 75,000 named streets in London and Surrey, in the search box and the journey planner. Type “High Street Knaphill” or “GU21 2EP” and go.</p></div>
       <div class="card"><div class="ico">🗺️</div><h3>Our own street map <span class="new">New</span></h3><p>A clear, fast street map of London and Surrey with street names that follow the road, buildings close up, and areas you’ve seen kept for offline use.</p></div>
       <div class="card"><div class="ico">💬</div><h3>Plan ahead, share on WhatsApp <span class="new">New</span></h3><p>Plan a trip for any day and time, from any street, then send it to friends or family on WhatsApp. They get the steps and a link that opens the same journey, ready to go.</p></div>
+      <div class="card lscard"><div><div class="ico">🚦</div><h3>Live line status</h3><p>Every line’s status straight from TfL and National Rail, with problems first and the reason why: Tube, Elizabeth line, DLR, Overground, trams, South Western Railway, Thameslink, Southern and Southeastern. It refreshes itself every two minutes, and on Android it sits on your Home screen as a widget.</p></div>
+      <div class="lsw" id="lsw" aria-live="polite">
+      <div class="lsh"><div><div class="lsl">Line status <span id="lsu"></span></div><div class="lsx" id="lsx">Loading</div></div>
+        <button class="lsr" id="lsr" aria-label="Refresh line status" title="Refresh"><svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M12 4a8 8 0 1 0 7.75 10h-2.1A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35A7.96 7.96 0 0 0 12 4z"/></svg></button></div>
+      <div class="lsb" id="lsb"><p class="lse">One moment…</p></div>
+      <a class="lso" href="/app/">Open TravelMesh ›</a>
+    </div></div>
     </div>
   </div>
 </section>
