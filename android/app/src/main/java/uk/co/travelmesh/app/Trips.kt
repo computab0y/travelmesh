@@ -42,13 +42,23 @@ object Trips {
             .put("a", (u.getQueryParameter("a") ?: "").take(60)).put("b", (u.getQueryParameter("b") ?: "").take(60)).put("q", q.take(600))
         val auto = u.getQueryParameter("auto") == "1"
         if (auto) o.put("auto", true).put("dayNote", true)
+        // a journey you've just planned: one reminder on the day, 3 hours before, not daily updates
+        val remAt = start - 3 * 3_600_000L
+        if (auto) {
+            val a0 = list(c)
+            for (k in 0 until a0.length()) { val x = a0.getJSONObject(k); if (x.optBoolean("auto") && x.optLong("rem") > 0 && x.optLong("rem") != remAt) Remind.cancel(c, x.optLong("rem")) }
+            if (remAt > System.currentTimeMillis() + 5 * 60_000L) {
+                Remind.set(c, remAt, "Your journey today at ${hm(start)}", "${o.getString("a")} → ${o.getString("b")}. Tap to check it’s still running.", o.optString("q"))
+                o.put("rem", remAt)
+            }
+        }
         val a = list(c); val out = JSONArray()
         // only one journey is watched automatically at a time: the one you've just planned
         for (k in 0 until a.length()) { val x = a.getJSONObject(k); if (x.getString("id") != id && !(auto && x.optBoolean("auto"))) out.put(x) }
         out.put(o); while (out.length() > 30) out.remove(0)
         save(c, out); schedule(c)
         // a reminder 30 minutes before you leave, on the phone itself
-        if (auto) return "Delay alerts are on for this journey."
+        if (auto) return if (o.has("rem")) "I'll remind you about this journey at ${hm(remAt)} on ${day(start)}." else "Delay alerts are on for this journey."
         val at = start - 30 * 60_000
         if (at > System.currentTimeMillis()) Remind.set(c, at, "Leave for ${o.getString("b")} in 30 minutes", "Your journey from ${o.getString("a")} is at ${hm(start)}. Tap to check it's running.")
         return "Saved. I'll check this journey for changes and delays, and remind you on the day."

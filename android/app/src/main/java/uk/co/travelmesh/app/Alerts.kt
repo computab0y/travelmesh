@@ -88,6 +88,7 @@ object Alerts {
 class AlertsActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Commute.dropDaily(this)
         val need = ArrayList<String>()
         if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) need += Manifest.permission.POST_NOTIFICATIONS
         if (intent?.data?.host == "getoff" && checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
@@ -117,9 +118,13 @@ class AlertsActivity : Activity() {
 
 /** "Remind me when to leave": an alarm on the phone, so it works with TravelMesh closed. */
 object Remind {
-    fun set(c: Context, at: Long, title: String, body: String): String {
+    fun cancel(c: Context, at: Long) {
+        val pi = PendingIntent.getBroadcast(c, (at / 1000 % 100000).toInt(), Intent(c, RemindReceiver::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_NO_CREATE)
+        if (pi != null) { c.getSystemService(AlarmManager::class.java).cancel(pi); pi.cancel() }
+    }
+    fun set(c: Context, at: Long, title: String, body: String, q: String? = null): String {
         if (at < System.currentTimeMillis() - 60_000) return "That time has already passed."
-        val i = Intent(c, RemindReceiver::class.java).putExtra("title", title).putExtra("body", body)
+        val i = Intent(c, RemindReceiver::class.java).putExtra("title", title).putExtra("body", body).putExtra("q", q)
         val pi = PendingIntent.getBroadcast(c, (at / 1000 % 100000).toInt(), i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         c.getSystemService(AlarmManager::class.java).setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
         val cal = Calendar.getInstance().apply { timeInMillis = at }
@@ -129,7 +134,8 @@ object Remind {
 
 class RemindReceiver : BroadcastReceiver() {
     override fun onReceive(c: Context, i: Intent) {
-        Alerts.notify(c, 300 + (System.currentTimeMillis() / 1000 % 1000).toInt(), Alerts.CH_REMIND, i.getStringExtra("title") ?: "Time to leave", i.getStringExtra("body") ?: "")
+        val id = 300 + (System.currentTimeMillis() / 1000 % 1000).toInt(); val q = i.getStringExtra("q")
+        Alerts.notify(c, id, Alerts.CH_REMIND, i.getStringExtra("title") ?: "Time to leave", i.getStringExtra("body") ?: "") { b -> if (q != null && q.startsWith("?")) b.setContentIntent(Trips.open(c, id, q)) }
     }
 }
 
@@ -212,6 +218,14 @@ object Commute {
         if (out.length() == 0) WorkManager.getInstance(c).cancelUniqueWork("commute")
     }
 
+    /** 1.6: daily alerts are gone (you asked for a reminder on the day instead), so clear any set up before. */
+    fun dropDaily(c: Context) {
+        val p = c.getSharedPreferences(PREFS, 0)
+        if (p.getBoolean("dropped16", false)) return
+        p.edit().putString("j", "[]").putBoolean("dropped16", true).apply()
+        WorkManager.getInstance(c).cancelUniqueWork("commute")
+    }
+
     fun schedule(c: Context) {
         val req = PeriodicWorkRequestBuilder<CommuteWorker>(15, TimeUnit.MINUTES)
             .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()).build()
@@ -239,7 +253,7 @@ object Commute {
 
 class CommuteWorker(c: Context, p: WorkerParameters) : CoroutineWorker(c, p) {
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
-        val c = applicationContext; val a = Commute.list(c)
+        val c = applicationContext; Commute.dropDaily(c); val a = Commute.list(c)
         if (a.length() == 0) return@withContext Result.success()
         val now = Calendar.getInstance(); val day = now.get(Calendar.DAY_OF_YEAR)
         val seen = c.getSharedPreferences("commute_seen", 0)
