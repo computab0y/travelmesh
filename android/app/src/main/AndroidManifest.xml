@@ -96,6 +96,7 @@
                 <data android:scheme="travelmesh" android:host="remind" />
                 <data android:scheme="travelmesh" android:host="getoff" />
                 <data android:scheme="travelmesh" android:host="commute" />
+                <data android:scheme="travelmesh" android:host="trip" />
             </intent-filter>
         </activity>
         <receiver android:name=".RemindReceiver" android:exported="false" />

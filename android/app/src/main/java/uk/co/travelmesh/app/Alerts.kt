@@ -82,7 +82,7 @@ object Alerts {
 }
 
 /**
- * Opened by the web app: travelmesh://remind, travelmesh://getoff and travelmesh://commute.
+ * Opened by the web app: travelmesh://remind, travelmesh://getoff, travelmesh://commute and travelmesh://trip.
  * Asks for the permissions it needs, sets the alert up on the phone itself, then closes.
  */
 class AlertsActivity : Activity() {
@@ -105,6 +105,7 @@ class AlertsActivity : Activity() {
                 "remind" -> Remind.set(this, u.getQueryParameter("t")!!.toLong(), u.getQueryParameter("title") ?: "Time to leave", u.getQueryParameter("body") ?: "")
                 "getoff" -> GetOffService.start(this, u.getQueryParameter("la")!!.toDouble(), u.getQueryParameter("lo")!!.toDouble(), u.getQueryParameter("n") ?: "your stop")
                 "commute" -> Commute.add(this, u.getQueryParameter("ids")!!, u.getQueryParameter("n") ?: "My journey", u.getQueryParameter("h")!!.toInt(), u.getQueryParameter("m")!!.toInt())
+                "trip" -> if (u.getQueryParameter("op") == "del") { Trips.remove(this, u.getQueryParameter("id") ?: ""); null } else Trips.add(this, u)
                 else -> null
             }
         } catch (e: Exception) { "Couldn't set that up: " + e.message }
