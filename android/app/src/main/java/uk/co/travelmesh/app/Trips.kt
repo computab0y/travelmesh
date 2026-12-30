@@ -40,14 +40,18 @@ object Trips {
         require(q.isEmpty() || q.startsWith("?")) { "bad link" }
         val o = JSONObject().put("id", id).put("ids", ids).put("start", start).put("mins", (u.getQueryParameter("mins") ?: "0").toInt())
             .put("a", (u.getQueryParameter("a") ?: "").take(60)).put("b", (u.getQueryParameter("b") ?: "").take(60)).put("q", q.take(600))
+        val auto = u.getQueryParameter("auto") == "1"
+        if (auto) o.put("auto", true).put("dayNote", true)
         val a = list(c); val out = JSONArray()
-        for (k in 0 until a.length()) { val x = a.getJSONObject(k); if (x.getString("id") != id) out.put(x) }
+        // only one journey is watched automatically at a time: the one you've just planned
+        for (k in 0 until a.length()) { val x = a.getJSONObject(k); if (x.getString("id") != id && !(auto && x.optBoolean("auto"))) out.put(x) }
         out.put(o); while (out.length() > 30) out.remove(0)
         save(c, out); schedule(c)
         // a reminder 30 minutes before you leave, on the phone itself
+        if (auto) return "Delay alerts are on for this journey."
         val at = start - 30 * 60_000
         if (at > System.currentTimeMillis()) Remind.set(c, at, "Leave for ${o.getString("b")} in 30 minutes", "Your journey from ${o.getString("a")} is at ${hm(start)}. Tap to check it's running.")
-        return "Saved. I'll check this journey for changes and remind you on the day."
+        return "Saved. I'll check this journey for changes and delays, and remind you on the day."
     }
 
     fun remove(c: Context, id: String) {
@@ -57,7 +61,7 @@ object Trips {
     }
 
     fun schedule(c: Context) {
-        val req = PeriodicWorkRequestBuilder<TripWorker>(30, TimeUnit.MINUTES)
+        val req = PeriodicWorkRequestBuilder<TripWorker>(15, TimeUnit.MINUTES)
             .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()).build()
         WorkManager.getInstance(c).enqueueUniquePeriodicWork("trips", ExistingPeriodicWorkPolicy.UPDATE, req)
     }
@@ -110,6 +114,20 @@ class TripWorker(c: Context, p: WorkerParameters) : CoroutineWorker(c, p) {
             if (start + (mins + 120) * 60_000L < now) { changed = true; continue }   // journey is over
             keep.put(o)
             if (start - now > 15 * 86_400_000L) continue
+            val title0 = "${o.getString("a")} → ${o.getString("b")}"; val nid0 = 600 + (o.getString("id").hashCode() and 0xff)
+            // delays right now, from 2 hours before you leave until you arrive: on for every journey by default
+            if (o.getString("ids").isNotEmpty() && now in (start - 2 * 3_600_000L)..(start + (mins + 15) * 60_000L)) {
+                val live = try { Commute.problems(Alerts.get("https://api.tfl.gov.uk/Line/" + o.getString("ids") + "/Status")) } catch (e: Exception) { null }
+                if (live != null) {
+                    val lk = live.joinToString("|").hashCode().toString(); val was = o.optString("lk", "")
+                    if (lk != was && (live.isNotEmpty() || was.isNotEmpty())) {
+                        o.put("lk", if (live.isEmpty()) "" else lk); changed = true
+                        if (live.isNotEmpty()) Alerts.notify(c, nid0 + 100, Alerts.CH_COMMUTE, "Delays on your journey to ${o.getString("b")}", "${Trips.hm(start)} $title0\n" + live.joinToString("\n")) { it.setContentIntent(Trips.open(c, nid0 + 100, o.optString("q"))) }
+                        else Alerts.notify(c, nid0 + 100, Alerts.CH_COMMUTE, "Good service again on your journey", "$title0: the problems on your lines have cleared.") { it.setContentIntent(Trips.open(c, nid0 + 100, o.optString("q"))) }
+                    } else if (was.isEmpty() && live.isEmpty() && !o.has("lk")) { o.put("lk", ""); changed = true }
+                }
+            }
+            if (o.optBoolean("auto")) continue
             val probs = try { Trips.problems(o) } catch (e: Exception) { continue }
             val keys = JSONArray(probs.keys.toList()); val old = o.optJSONArray("keys")
             val title = "${o.getString("a")} → ${o.getString("b")}"; val nid = 600 + (o.getString("id").hashCode() and 0xff)
