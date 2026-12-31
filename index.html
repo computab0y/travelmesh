@@ -17,12 +17,12 @@ if(/=/.test(h)||(q&&!/^\?(utm_|fbclid|gclid)/.test(q))||sa||tw)l.replace('/app/'
 <meta name="theme-color" content="#0b1220">
 <link rel="icon" href="/favicon.png">
 <link rel="canonical" href="https://travelmesh.co.uk/">
-<link rel="stylesheet" href="/site/site.css?v=7">
+<link rel="stylesheet" href="/site/site.css?v=8">
 </head>
 <body>
 <header class="top"><div class="wrap">
   <a class="brand" href="/"><img src="/icon-192.png" alt="">TravelMesh</a>
-  <nav class="links"><a href="#features">Features</a><a href="#plan">Plan a journey</a><a href="#ai">Ask Tia</a><a href="#android">Android app</a><a href="/download/">Download</a><a class="btn pri" href="/app/">Open the app</a></nav>
+  <nav class="links"><a href="#features">Features</a><a href="#plan">Plan a journey</a><a href="#journeys">My journeys</a><a href="#ai">Ask Tia</a><a href="#android">Android app</a><a href="/download/">Download</a><a class="btn pri" href="/app/">Open the app</a></nav>
 </div></header>
 
 <div class="hero">
@@ -81,8 +81,28 @@ if(/=/.test(h)||(q&&!/^\?(utm_|fbclid|gclid)/.test(q))||sa||tw)l.replace('/app/'
   </div>
 </section>
 
-<section id="ai">
+<section id="journeys">
   <div class="wrap feature">
+    <div class="text">
+      <p class="eyebrow">My journeys <span class="new">New</span></p>
+      <h2>Know before you go.</h2>
+      <p class="sub" style="margin-bottom:12px">Save the journeys you’ve booked and TravelMesh keeps an eye on them. Your next journeys sit on the main screen, and anything that needs your attention is flagged in red.</p>
+      <ul>
+        <li>⚠️ Planned works, strikes and closures on your lines, for the time you’re travelling</li>
+        <li>What changed and when, in plain words, with a link to the details</li>
+        <li>View the saved route again, check it now, or add it to your calendar</li>
+        <li>On Android, checked in the background, with a reminder on the day</li>
+      </ul>
+    </div>
+    <div class="phones">
+      <div class="shot"><div class="scr"><div class="sb"><span>9:41</span><i class="isl"></i><span class="sbi"><svg viewBox="0 0 18 12" width="17" height="11"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 16 12" width="15" height="11"><path d="M8 11.5 5.6 9a3.4 3.4 0 0 1 4.8 0zM3.5 7a6.4 6.4 0 0 1 9 0l1.6-1.7a8.8 8.8 0 0 0-12.2 0zM.2 3.6a11.2 11.2 0 0 1 15.6 0L16 3.4"/></svg><svg viewBox="0 0 27 13" width="25" height="12"><rect x=".5" y=".5" width="22" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="17" height="9" rx="2"/><rect x="24" y="4.5" width="2" height="4" rx="1" opacity=".4"/></svg></span></div><img src="/site/img/journeys.webp?v=4" width="390" height="844" alt="My journeys showing a journey with engineering works and one with no problems" loading="lazy"></div></div>
+      <div class="shot"><div class="scr"><div class="sb"><span>9:41</span><i class="isl"></i><span class="sbi"><svg viewBox="0 0 18 12" width="17" height="11"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 16 12" width="15" height="11"><path d="M8 11.5 5.6 9a3.4 3.4 0 0 1 4.8 0zM3.5 7a6.4 6.4 0 0 1 9 0l1.6-1.7a8.8 8.8 0 0 0-12.2 0zM.2 3.6a11.2 11.2 0 0 1 15.6 0L16 3.4"/></svg><svg viewBox="0 0 27 13" width="25" height="12"><rect x=".5" y=".5" width="22" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="17" height="9" rx="2"/><rect x="24" y="4.5" width="2" height="4" rx="1" opacity=".4"/></svg></span></div><img src="/site/img/journeys-main.webp?v=4" width="390" height="844" alt="The main screen showing two saved journeys, one flagged with a problem" loading="lazy"></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="tint" id="ai">
+  <div class="wrap feature flip">
     <div class="text">
       <p class="eyebrow">Ask Tia</p>
       <h2>Ask for the whole evening, not just the next train.</h2>
@@ -100,8 +120,8 @@ if(/=/.test(h)||(q&&!/^\?(utm_|fbclid|gclid)/.test(q))||sa||tw)l.replace('/app/'
   </div>
 </section>
 
-<section class="tint">
-  <div class="wrap feature flip">
+<section>
+  <div class="wrap feature">
     <div class="text">
       <p class="eyebrow">Live information</p>
       <h2>Tap any station for what’s happening now.</h2>
@@ -119,8 +139,8 @@ if(/=/.test(h)||(q&&!/^\?(utm_|fbclid|gclid)/.test(q))||sa||tw)l.replace('/app/'
   </div>
 </section>
 
-<section>
-  <div class="wrap feature">
+<section class="tint">
+  <div class="wrap feature flip">
     <div class="text">
       <p class="eyebrow">Streets and addresses <span class="new">New</span></p>
       <h2>Find any street, not just stations.</h2>
@@ -136,7 +156,7 @@ if(/=/.test(h)||(q&&!/^\?(utm_|fbclid|gclid)/.test(q))||sa||tw)l.replace('/app/'
   </div>
 </section>
 
-<section class="tint">
+<section>
   <div class="wrap">
     <p class="eyebrow">On the map</p>
     <h2>The places you’re actually going.</h2>
@@ -154,8 +174,8 @@ if(/=/.test(h)||(q&&!/^\?(utm_|fbclid|gclid)/.test(q))||sa||tw)l.replace('/app/'
   </div>
 </section>
 
-<section id="android">
-  <div class="wrap feature">
+<section class="tint" id="android">
+  <div class="wrap feature flip">
     <div class="text">
       <p class="eyebrow">Android app</p>
       <h2>Alerts and sharing that keep working with your screen locked.</h2>
@@ -174,8 +194,8 @@ if(/=/.test(h)||(q&&!/^\?(utm_|fbclid|gclid)/.test(q))||sa||tw)l.replace('/app/'
   </div>
 </section>
 
-<section class="tint" id="widget">
-  <div class="wrap feature">
+<section id="widget">
+  <div class="wrap feature flip">
     <div>
       <p class="eyebrow">Android widget</p>
       <h2>Line status on your Home screen.</h2>
@@ -197,7 +217,7 @@ if(/=/.test(h)||(q&&!/^\?(utm_|fbclid|gclid)/.test(q))||sa||tw)l.replace('/app/'
   </div>
 </section>
 
-<section>
+<section class="tint">
   <div class="wrap">
     <p class="eyebrow">Private by design</p>
     <h2>No account. No tracking. Your data stays on your phone.</h2>
@@ -210,7 +230,7 @@ if(/=/.test(h)||(q&&!/^\?(utm_|fbclid|gclid)/.test(q))||sa||tw)l.replace('/app/'
   </div>
 </section>
 
-<section class="tint">
+<section>
   <div class="wrap">
     <div class="band">
       <div><h2>Try it now. It’s free.</h2><p>Open TravelMesh in your browser, or install the Android app for alerts.</p></div>

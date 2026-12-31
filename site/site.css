@@ -83,3 +83,6 @@ ol.steps li:before{content:counter(s);position:absolute;left:0;top:-2px;width:32
 .lsk{color:#0A5A66;font-weight:700;text-decoration:none}
 .lscard{grid-column:1/-1;display:grid;grid-template-columns:1fr minmax(280px,420px);gap:32px;align-items:center}@media (max-width:860px){.lscard{grid-template-columns:1fr}}
 .lscard .lsw{box-shadow:0 10px 28px rgba(6,52,59,.14)}
+.feature .phones{display:flex;justify-content:center;gap:18px;align-items:flex-start}
+.feature .phones .shot{max-width:250px;flex:1 1 0;min-width:0}.feature .phones .shot:nth-child(2){margin-top:56px;max-width:230px}
+@media (max-width:600px){.feature .phones .shot{max-width:200px}.feature .phones .shot:nth-child(2){max-width:185px;margin-top:40px}.feature .phones{gap:12px}}
