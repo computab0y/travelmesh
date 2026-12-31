@@ -106,6 +106,16 @@ class AlertsActivity : Activity() {
                 "remind" -> Remind.set(this, u.getQueryParameter("t")!!.toLong(), u.getQueryParameter("title") ?: "Time to leave", u.getQueryParameter("body") ?: "")
                 "getoff" -> GetOffService.start(this, u.getQueryParameter("la")!!.toDouble(), u.getQueryParameter("lo")!!.toDouble(), u.getQueryParameter("n") ?: "your stop")
                 "commute" -> Commute.add(this, u.getQueryParameter("ids")!!, u.getQueryParameter("n") ?: "My journey", u.getQueryParameter("h")!!.toInt(), u.getQueryParameter("m")!!.toInt())
+                "calendar" -> {
+                    // straight into the phone's calendar app, filled in, so nothing is downloaded
+                    val i = Intent(Intent.ACTION_INSERT).setData(android.provider.CalendarContract.Events.CONTENT_URI)
+                        .putExtra(android.provider.CalendarContract.EXTRA_EVENT_BEGIN_TIME, u.getQueryParameter("start")!!.toLong())
+                        .putExtra(android.provider.CalendarContract.EXTRA_EVENT_END_TIME, u.getQueryParameter("end")!!.toLong())
+                        .putExtra(android.provider.CalendarContract.Events.TITLE, (u.getQueryParameter("title") ?: "Journey").take(120))
+                        .putExtra(android.provider.CalendarContract.Events.DESCRIPTION, (u.getQueryParameter("desc") ?: "").take(1500))
+                        .putExtra(android.provider.CalendarContract.Events.EVENT_LOCATION, (u.getQueryParameter("loc") ?: "").take(120))
+                    try { startActivity(i); null } catch (e: android.content.ActivityNotFoundException) { "No calendar app found on this phone." }
+                }
                 "trip" -> if (u.getQueryParameter("op") == "del") { Trips.remove(this, u.getQueryParameter("id") ?: ""); null } else Trips.add(this, u)
                 else -> null
             }
